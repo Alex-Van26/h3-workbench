@@ -1,5 +1,7 @@
 # MiniMax-H3 全自动出片工作流（MindFrame 本地视频工作台）
 
+> 仓库：<https://github.com/Alex-Van26/h3-workbench>
+
 把「一份 prompt 清单」跑成「一组成片」的无人值守流水线，并带一个 8199 的可视化工作台（分镜 / 资产 / 出片 / 审片 / 素材箱 / 返工 / 装配）。
 基于 MiniMax-H3 与 ComfyUI（MPS，Apple Silicon 实测），只做**编排与守护**，不改模型、不改工作流结构、不绕过硬约束。
 

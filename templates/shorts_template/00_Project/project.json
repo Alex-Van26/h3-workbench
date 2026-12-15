@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "project_id": "MF-YYYY-NNN",
+  "project_name": "Replace with project title",
+  "series": "MindFrameWhatIf",
+  "format": "shorts",
+  "language": "en",
+  "target_audience": "English-speaking audience",
+  "platforms": [
+    "YouTube"
+  ],
+  "status": "planning",
+  "version": "v001",
+  "created_date": "YYYY-MM-DD",
+  "target_publish_date": "",
+  "creative": {
+    "logline": "",
+    "hook": "",
+    "core_promise": "",
+    "ending_payoff": "",
+    "call_to_action": ""
+  },
+  "video": {
+    "aspect_ratio": "9:16",
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "target_duration_seconds": 30,
+    "duration_tolerance_seconds": 2,
+    "safe_area": "Keep essential text and faces away from platform UI edges"
+  },
+  "visual_style": {
+    "style_name": "",
+    "style_description": "",
+    "character_bible_path": "../04_Visual_Bible/characters.json",
+    "environment_bible_path": "../04_Visual_Bible/environments.json",
+    "continuity_rules": []
+  },
+  "production": {
+    "image_generation": "Z-Image Turbo / other approved image workflow",
+    "video_generation": "MiniMax-H3",
+    "video_generation_mode": "image_to_video",
+    "h3_resolution_profile": "to_be_tested",
+    "audio_policy": "Add dialogue, voiceover, music and SFX in post-production",
+    "human_approval_required": true
+  },
+  "deliverables": {
+    "master_video": "",
+    "thumbnail": "",
+    "script": "../02_Script/script.md",
+    "storyboard": "../03_Storyboard/storyboard.csv",
+    "edit_plan": "../12_Edit_Project/edit_plan.md"
+  },
+  "notes": []
+}

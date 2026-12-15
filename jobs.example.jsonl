@@ -1,0 +1,2 @@
+{"id": "i2v_tree", "prompt": "镜头缓慢推进，晨雾中的松树，阳光穿过枝丫", "image": "~/ComfyUI-Shared/input/h3_tree.png", "width": 704, "height": 384, "length": 124, "steps": 6, "seed": 42, "enhance": false}
+{"id": "i2v_enhanced", "prompt": "赛博朋克雨夜街头，霓虹招牌倒映在水洼里", "image": "~/ComfyUI-Shared/input/h3_first.png", "width": 704, "height": 384, "length": 92, "steps": 6, "enhance": true}

@@ -1,0 +1,4 @@
+id,prompt,width,height,length,steps,seed,image,prefix,enhance
+tokyo,"rainy Tokyo street at night, neon reflections, pedestrians with umbrellas, slow walk, cinematic",704,384,124,,1234,,h3_tokyo,
+coast,"a red sports car driving on a coastal road at sunset, waves and engine sound",704,384,124,,20261128,,h3_coast,
+night768,"aerial night city flyover, dense skyline, light trails, gentle camera drift",1344,768,56,,777,,h3_night,

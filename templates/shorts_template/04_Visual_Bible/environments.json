@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "environments": [
+    {
+      "environment_id": "ENV_001",
+      "name": "Replace with environment name",
+      "reference_images": [],
+      "layout": "",
+      "materials": "",
+      "color_palette": "",
+      "lighting": "",
+      "camera_rules": [],
+      "continuity_lock": []
+    }
+  ]
+}

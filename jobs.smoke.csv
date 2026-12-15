@@ -1,0 +1,2 @@
+id,prompt,width,height,length,steps,seed,prefix
+smoke,"a single red apple on a wooden table, soft studio light, slow push-in",480,288,22,6,1234,h3_smoke

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "characters": [
+    {
+      "character_id": "CHAR_001",
+      "name": "Replace with character name",
+      "role": "",
+      "reference_images": [],
+      "fixed_appearance": {
+        "silhouette": "",
+        "proportions": "",
+        "face_and_eyes": "",
+        "materials": "",
+        "primary_colors": "",
+        "distinctive_features": ""
+      },
+      "personality": "",
+      "voice_notes": "",
+      "allowed_actions": [],
+      "continuity_lock": [],
+      "negative_constraints": []
+    }
+  ]
+}

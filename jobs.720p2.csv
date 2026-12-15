@@ -1,0 +1,2 @@
+id,prompt,width,height,length,steps,seed,prefix
+bench720b,"aerial view of a coastal city at golden hour, camera slowly pulls back over the harbor, waves breaking, gulls crossing the frame, warm cinematic light, ambient ocean and city sound",1280,720,56,6,777,h3_bench720b

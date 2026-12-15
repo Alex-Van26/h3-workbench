@@ -1,0 +1,7 @@
+# Final Deliverables
+
+Suggested files:
+- `MF-YYYY-NNN_MASTER_v001.mp4`
+- `MF-YYYY-NNN_THUMBNAIL_v001.png`
+- `MF-YYYY-NNN_DESCRIPTION_v001.md`
+- `MF-YYYY-NNN_PUBLISH_CHECKLIST.md`

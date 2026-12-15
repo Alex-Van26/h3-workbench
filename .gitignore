@@ -1,0 +1,36 @@
+# ---- 运行产物 / 大文件 ----
+outputs/
+projects/
+doll_v2/
+tools/
+backup/
+logs/
+.workbuddy/
+workbench/runs.json
+workbench/clips.json
+workbench/assemblies.json
+workbench/bin/
+workbench/previews/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.safetensors
+*.gguf
+*.bak-*
+*.bak
+*.pyc
+__pycache__/
+.DS_Store
+
+# ---- 项目内容（如需私有仓可单独放开）----
+S01-v15修改过程总结.md
+AB对比-说明.md
+豆包分镜需求.md
+豆包分镜需求-480p.md
+云端分镜提示词.md
+cocardo_h3.json
+h3_workflow_smoke_api.json

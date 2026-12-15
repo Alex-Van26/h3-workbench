@@ -1,0 +1,3037 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3 片场 · P0 只读台</title>
+<style>  html{font-size:clamp(14px, calc(0.55vw + 8.6px), 23px)}
+
+  :root{
+    color-scheme: light;
+    --ink:#0f172a; --ink2:#334155; --muted:#64748b; --faint:#94a3b8;
+    --line:rgba(15,23,42,.09); --line2:rgba(15,23,42,.16);
+    --glass:rgba(255,255,255,.58); --glass-2:rgba(255,255,255,.4); --glass-3:rgba(255,255,255,.78);
+    --blue:#0a84ff; --blue-deep:#0066d6; --blue-soft:rgba(10,132,255,.12);
+    --green:#30d158; --green-ink:#0a7a3d; --green-soft:rgba(48,209,88,.16);
+    --orange:#ff9f0a; --orange-ink:#9a5b00; --orange-soft:rgba(255,159,10,.18);
+    --red:#ff453a; --red-ink:#c0261c; --red-soft:rgba(255,69,58,.14);
+    --purple:#bf5af2;
+    --shadow:0 0.75rem 2rem rgba(15,23,42,.10), 0 0.125rem 0.375rem rgba(15,23,42,.05);
+    --r:1rem; --r-sm:0.75rem;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);overflow:hidden;
+    font:0.8125rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(68.75rem 45rem at 6% 2%, #a9ccff 0%, rgba(169,204,255,0) 64%),
+      radial-gradient(61.25rem 45rem at 98% 6%, #ffb9d9 0%, rgba(255,185,217,0) 62%),
+      radial-gradient(57.5rem 48.75rem at 76% 102%, #cdb8ff 0%, rgba(205,184,255,0) 64%),
+      radial-gradient(45rem 38.75rem at 16% 98%, #a9ecdc 0%, rgba(169,236,220,0) 60%),
+      linear-gradient(155deg,#eef5ff 0%,#e8eff9 46%,#f7ecf6 100%);
+  }
+  button,select{font:inherit;color:inherit}
+  button{background:none;border:0;cursor:pointer}
+  ::-webkit-scrollbar{width:0.625rem;height:0.625rem}
+  ::-webkit-scrollbar-thumb{background:rgba(15,23,42,.16);border-radius:0.5rem;border:0.1875rem solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(15,23,42,.28);background-clip:content-box}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  .desktop{height:100vh;padding:1.125rem}
+  .window{
+    height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative;
+    border-radius:1.375rem;
+    background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.24));
+    box-shadow:0 2.125rem 5.625rem rgba(15,23,42,.20), 0 0.375rem 1.125rem rgba(15,23,42,.08), inset 0 0 0 0.0625rem rgba(255,255,255,.75);
+    backdrop-filter:blur(2.125rem) saturate(185%);
+    -webkit-backdrop-filter:blur(2.125rem) saturate(185%);
+  }
+  .window::before{
+    content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;filter:blur(0.5rem);
+    background:
+      radial-gradient(38% 34% at 10% 6%, rgba(64,142,255,.40), rgba(64,142,255,0) 70%),
+      radial-gradient(34% 30% at 92% 8%, rgba(255,105,170,.36), rgba(255,105,170,0) 70%),
+      radial-gradient(42% 36% at 82% 98%, rgba(150,98,255,.34), rgba(150,98,255,0) 72%),
+      radial-gradient(30% 26% at 18% 96%, rgba(46,206,172,.30), rgba(46,206,172,0) 70%);
+  }
+  .titlebar,.app{position:relative;z-index:1}
+  .titlebar{
+    height:2.375rem;flex:none;display:flex;align-items:center;gap:0.5rem;padding:0 0.875rem;
+    border-bottom:0.0625rem solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.22));
+  }
+  .tl{width:0.75rem;height:0.75rem;border-radius:50%;box-shadow:inset 0 0 0 0.0312rem rgba(0,0,0,.18), inset 0 0.0312rem 0 rgba(255,255,255,.55)}
+  .tl.r{background:linear-gradient(180deg,#ff867e,#ff5f57)}
+  .tl.y{background:linear-gradient(180deg,#ffd264,#febc2e)}
+  .tl.g{background:linear-gradient(180deg,#4ee07a,#28c840)}
+  .win-title{font-size:0.75rem;font-weight:600;color:var(--ink2);margin-left:0.5rem;letter-spacing:0.0125rem}
+  .win-sub{font-size:0.6875rem;color:var(--faint);margin-left:0.125rem}
+  .titlebar .spacer{flex:1}
+  .win-badge{font-size:0.6562rem;color:var(--blue-deep);background:rgba(10,132,255,.10);border:0.0625rem solid rgba(10,132,255,.16);padding:0.125rem 0.5rem;border-radius:1.25rem}
+
+  .app{display:grid;grid-template-columns:4.875rem 1fr;flex:1;min-height:0}
+
+  /* ---------- rail ---------- */
+  .rail{
+    position:relative;display:flex;flex-direction:column;align-items:center;padding:0.75rem 0;
+    border-right:0.0625rem solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.14));
+  }
+  .logo{
+    width:2.25rem;height:2.25rem;border-radius:0.6875rem;display:grid;place-items:center;color:#fff;
+    font-weight:800;font-size:0.7812rem;letter-spacing:0.025rem;margin-bottom:0.875rem;
+    background:linear-gradient(160deg,#59b0ff,#0a84ff 52%,#0063d1);
+    box-shadow:0 0.5rem 1.25rem rgba(10,132,255,.35), inset 0 0.0625rem 0 rgba(255,255,255,.55), inset 0 0 0 0.0312rem rgba(0,0,0,.08);
+  }
+  .nav-list{position:relative;display:flex;flex-direction:column;gap:0.625rem;padding:0.125rem 0}
+  .nav{
+    position:relative;z-index:2;width:3.625rem;height:2.875rem;border-radius:1.4375rem;display:grid;place-items:center;
+    color:#6b7a90;transition:color .2s ease, transform .2s ease;
+  }
+  .nav:hover{color:#334155}
+  .nav:active{transform:scale(.96)}
+  .nav.active{color:#0a84ff}
+  .nav svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+  /* 玻璃胶囊：滑动 + 方向拉伸 + 到位回弹 + 细高光 */
+  .nav-pill{
+    position:absolute;left:0;top:0;width:3.625rem;height:2.875rem;border-radius:1.4375rem;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(206,230,255,.58));
+    border:0.0312rem solid rgba(255,255,255,.95);
+    box-shadow:
+      0 0 0 0.0312rem rgba(60,100,160,.16),
+      0 0.625rem 1.5rem rgba(15,23,42,.18),
+      0 0.125rem 0.25rem rgba(15,23,42,.10),
+      inset 0 0.0625rem 0 rgba(255,255,255,1),
+      inset 0 0 0 0.0625rem rgba(255,255,255,.92),
+      inset 0 0 0 0.0938rem rgba(80,140,255,.16),
+      inset 0 -10px 1rem rgba(10,132,255,.12);
+    backdrop-filter:blur(1.25rem) saturate(200%);
+    -webkit-backdrop-filter:blur(1.25rem) saturate(200%);
+    will-change:transform,scale;
+  }
+  .nav-pill::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 46%),
+      radial-gradient(70% 40% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);
+    opacity:.85;
+  }
+  .nav-pill::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 0 0.0625rem rgba(255,255,255,.75), inset 0 0 0 0.0938rem rgba(10,132,255,.10);
+  }
+  .rail .spacer{flex:1}
+  .rail .p0{font-size:0.5625rem;color:var(--faint);letter-spacing:0.0625rem;margin-bottom:0.625rem;writing-mode:vertical-rl}
+
+  /* ---------- topbar ---------- */
+  .main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .topbar{
+    height:3.375rem;flex:none;display:flex;align-items:center;gap:0.625rem;padding:0 1.25rem;
+    border-bottom:0.0625rem solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.10));
+  }
+  .proj{display:flex;align-items:center;gap:0.5rem;min-width:0}
+  .proj select{
+    background:rgba(255,255,255,.62);border:0.0625rem solid rgba(15,23,42,.10);border-radius:0.5625rem;
+    color:var(--ink);height:1.875rem;padding:0 0.625rem;font-size:0.7812rem;max-width:21.25rem;
+    box-shadow:inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 0.0625rem 0.125rem rgba(15,23,42,.05);
+  }
+  .proj select:focus{outline:0.125rem solid rgba(10,132,255,.35);outline-offset:0.0625rem}
+  .chip{
+    display:inline-flex;align-items:center;gap:0.375rem;height:1.5625rem;padding:0 0.625rem;border-radius:1.25rem;
+    border:0.0625rem solid rgba(15,23,42,.08);background:rgba(255,255,255,.55);color:var(--muted);
+    font-size:0.7188rem;white-space:nowrap;box-shadow:inset 0 0.0625rem 0 rgba(255,255,255,.8);
+  }
+  .chip b{color:var(--ink);font-weight:600}
+  .chip.amber{border-color:rgba(255,159,10,.22);background:rgba(255,159,10,.13);color:var(--orange-ink)}
+  .chip.ro{border-color:rgba(10,132,255,.18);background:rgba(10,132,255,.10);color:var(--blue-deep)}
+  .topbar .spacer{flex:1}
+  .btn{
+    height:1.875rem;padding:0 0.8125rem;border-radius:0.5625rem;border:0.0625rem solid rgba(15,23,42,.10);
+    background:rgba(255,255,255,.66);color:var(--ink2);font-size:0.75rem;display:inline-flex;align-items:center;gap:0.375rem;
+    box-shadow:0 0.0625rem 0.125rem rgba(15,23,42,.05), inset 0 0.0625rem 0 rgba(255,255,255,.9);
+    transition:background .15s ease, transform .1s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.92)}
+  .btn:active{transform:scale(.98)}
+  .btn.sm{height:1.5625rem;padding:0 0.5625rem;font-size:0.7188rem;border-radius:0.4375rem}
+  .btn.primary{
+    background:linear-gradient(180deg,#49a6ff,#0a84ff 55%,#0072e5);border-color:rgba(0,90,190,.35);color:#fff;
+    box-shadow:0 0.375rem 0.875rem rgba(10,132,255,.28), inset 0 0.0625rem 0 rgba(255,255,255,.35);
+  }
+  .led{width:0.4375rem;height:0.4375rem;border-radius:50%;background:var(--green);box-shadow:0 0 0 0.1875rem rgba(48,209,88,.16)}
+  .led.off{background:#c3cad6;box-shadow:0 0 0 0.1875rem rgba(148,163,184,.14)}
+
+  .content{flex:1;min-height:0;overflow:auto;padding:1.375rem 1.5rem 2.125rem}
+  .screen{display:none;max-width:min(96vw, 120rem);margin:0 auto}
+  .screen.active{display:block;animation:screen-in .26s cubic-bezier(.22,.7,.3,1)}
+  @keyframes screen-in{from{opacity:0;transform:translateY(0.375rem)}to{opacity:1;transform:none}}
+  .page-head{display:flex;align-items:flex-end;gap:0.875rem;margin-bottom:1.125rem}
+  .page-head h1{font-size:1.25rem;margin:0;letter-spacing:-.2px;color:var(--ink)}
+  .page-head .sub{color:var(--muted);font-size:0.75rem}
+  .page-head .spacer{flex:1}
+
+  .card{
+    background:rgba(255,255,255,.52);border:0.0625rem solid rgba(255,255,255,.82);border-radius:var(--r);
+    box-shadow:var(--shadow);backdrop-filter:blur(1.25rem) saturate(160%);
+    -webkit-backdrop-filter:blur(1.25rem) saturate(160%);
+  }
+  .card-h{display:flex;align-items:center;gap:0.5rem;padding:0.8125rem 1rem;border-bottom:0.0625rem solid var(--line);font-size:0.7812rem;color:var(--ink2);font-weight:500}
+  .card-h .spacer{flex:1}
+  .card-h .mini{font-size:0.6875rem;color:var(--faint);font-weight:400}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0.875rem;margin-bottom:1rem}
+  .kpi{padding:0.9375rem 1.0625rem;position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:8.125rem;height:8.125rem;border-radius:50%;
+    background:radial-gradient(circle,rgba(10,132,255,.30),rgba(10,132,255,0) 70%);pointer-events:none}
+  .kpi:nth-child(2)::after{background:radial-gradient(circle,rgba(48,209,88,.30),rgba(48,209,88,0) 70%)}
+  .kpi:nth-child(3)::after{background:radial-gradient(circle,rgba(255,159,10,.30),rgba(255,159,10,0) 70%)}
+  .kpi:nth-child(4)::after{background:radial-gradient(circle,rgba(191,90,242,.28),rgba(191,90,242,0) 70%)}
+  .kpi .label{color:var(--muted);font-size:0.7188rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4375rem}
+  .kpi .label::before{content:"";width:0.5625rem;height:0.5625rem;border-radius:0.1875rem;background:linear-gradient(180deg,#5fb0ff,#0a84ff);box-shadow:0 0.125rem 0.375rem rgba(10,132,255,.35)}
+  .kpi:nth-child(2) .label::before{background:linear-gradient(180deg,#6ee7a0,#30d158);box-shadow:0 0.125rem 0.375rem rgba(48,209,88,.35)}
+  .kpi:nth-child(3) .label::before{background:linear-gradient(180deg,#ffc45e,#ff9f0a);box-shadow:0 0.125rem 0.375rem rgba(255,159,10,.35)}
+  .kpi:nth-child(4) .label::before{background:linear-gradient(180deg,#d29bff,#bf5af2);box-shadow:0 0.125rem 0.375rem rgba(191,90,242,.35)}
+  .kpi .val{font-size:1.6875rem;font-weight:680;line-height:1;letter-spacing:-.6px;color:var(--ink)}
+  .kpi .val small{font-size:0.75rem;color:var(--muted);font-weight:500;margin-left:0.25rem;letter-spacing:0}
+  .kpi .delta{font-size:0.6875rem;margin-top:0.5625rem;color:var(--faint)}
+
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:0.875rem}
+  .cols2{display:grid;grid-template-columns:1.55fr 1fr;gap:0.875rem;margin-top:0.875rem;align-items:start}
+
+  .qrow{display:grid;grid-template-columns:5.125rem 1fr auto;gap:0.75rem;align-items:center;padding:0.6875rem 1rem;border-bottom:0.0625rem solid var(--line)}
+  .qrow:last-child{border-bottom:0}
+  .qid{font:0.7188rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint)}
+  .qname{font-size:0.7812rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;color:var(--ink2)}
+  .qmeta{font-size:0.6562rem;color:var(--faint);margin-top:0.1875rem}
+  .qtime{font:0.6875rem ui-monospace,Menlo,monospace;color:var(--muted)}
+
+  .pill{display:inline-flex;align-items:center;gap:0.3125rem;height:1.3125rem;padding:0 0.5rem;border-radius:1.25rem;font-size:0.6562rem;font-weight:600}
+  .pill.g{background:var(--green-soft);color:var(--green-ink)}
+  .pill.a{background:var(--orange-soft);color:var(--orange-ink)}
+  .pill.r{background:var(--red-soft);color:var(--red-ink)}
+  .pill.b{background:var(--blue-soft);color:var(--blue-deep)}
+  .pill.n{background:rgba(15,23,42,.06);color:var(--muted)}
+  .dot{width:0.3125rem;height:0.3125rem;border-radius:50%;background:currentColor}
+
+  .strip{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:0.625rem;padding:0.875rem;height:calc(100% - 2.875rem)}
+  .tile{position:relative;border-radius:0.75rem;overflow:hidden;border:0.0625rem solid rgba(255,255,255,.5);cursor:pointer;min-height:6rem;
+    background:linear-gradient(150deg,#dbe7f6,#eef2f8);box-shadow:0 0.25rem 0.875rem rgba(15,23,42,.12);transition:transform .18s ease, box-shadow .18s ease}
+  .tile:hover{transform:translateY(-2px);box-shadow:0 0.75rem 1.625rem rgba(15,23,42,.18)}
+  .tile video{width:100%;height:100%;object-fit:cover;display:block}
+  .tile .ov{position:absolute;inset:auto 0 0 0;padding:0.375rem 0.5625rem;font-size:0.625rem;color:#fff;background:linear-gradient(transparent,rgba(6,12,22,.82));display:flex;justify-content:space-between;gap:0.375rem}
+  .tile .badge{position:absolute;top:0.4375rem;left:0.4375rem;font-size:0.5938rem;padding:0.125rem 0.375rem;border-radius:1.25rem;background:rgba(6,12,22,.55);color:#eaf1fb;backdrop-filter:blur(0.375rem)}
+  .tile .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .tile .play::after{content:"";width:0;height:0;border-left:0.625rem solid rgba(255,255,255,.92);border-top:0.4375rem solid transparent;border-bottom:0.4375rem solid transparent;margin-left:0.1875rem;filter:drop-shadow(0 0.125rem 0.3125rem rgba(0,0,0,.45))}
+
+  .env{display:grid;grid-template-columns:repeat(2,1fr);gap:0.0625rem;background:rgba(15,23,42,.08);border-radius:0 0 var(--r) var(--r);overflow:hidden}
+  .env > div{background:rgba(255,255,255,.55);padding:0.75rem 0.9375rem}
+  .env .k{font-size:0.6562rem;color:var(--faint);margin-bottom:0.3125rem}
+  .env .v{font-size:0.7812rem;display:flex;align-items:center;gap:0.4375rem;color:var(--ink2)}
+
+  .log{
+    font:0.6875rem/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;
+    color:#d2e0f2;padding:0.8125rem 0.9375rem;max-height:12.8125rem;overflow:auto;white-space:pre-wrap;word-break:break-all;
+    background:linear-gradient(180deg,rgba(41,55,78,.93),rgba(28,40,60,.95));
+    border-radius:0 0 var(--r) var(--r);
+    box-shadow:inset 0 0.0625rem 0 rgba(255,255,255,.06), inset 0 0.75rem 1.5rem rgba(0,0,0,.16);
+  }
+  .log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);background-clip:content-box}
+  .log .ok{color:#6ee7a8}
+  .log .warn{color:#ffd479}
+
+  .tablewrap{overflow:auto;max-height:calc(100vh - 15rem)}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  th{
+    position:sticky;top:0;z-index:1;background:rgba(248,250,253,.92);color:var(--faint);font-weight:500;
+    font-size:0.6562rem;text-align:left;padding:0.5625rem 0.6875rem;border-bottom:0.0625rem solid var(--line);white-space:nowrap;
+    backdrop-filter:blur(0.625rem);letter-spacing:0.0187rem;
+  }
+  td{padding:0 0.6875rem;height:2.625rem;border-bottom:0.0625rem solid rgba(15,23,42,.055);font-size:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+  tbody tr{cursor:pointer;transition:background .12s ease}
+  tbody tr:hover{background:rgba(10,132,255,.05)}
+  tbody tr.sel{background:rgba(10,132,255,.09);box-shadow:inset 0.125rem 0 0 var(--blue)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.7188rem;color:var(--muted)}
+
+  .sb-layout{display:grid;grid-template-columns:1fr;gap:0.875rem;align-items:start}
+  .sb-layout .tablewrap{max-height:42vh}
+  .ins-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0.875rem 1.25rem;align-items:start}
+  .ins-side .plan-box{margin-top:0}
+  .ins-grid.editing{grid-template-columns:1fr}
+  .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1.1rem}
+  .edit-grid .wide{grid-column:1 / -1}
+  .ins-main .kv{display:grid;grid-template-columns:7rem 1fr;gap:0.6rem;max-width:34rem}
+  .ins-main .kv b{text-align:left}
+  .ins-h{padding:0.8125rem 1rem;border-bottom:0.0625rem solid var(--line);display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
+  .ins-h .id{font:0.75rem ui-monospace,Menlo,monospace;color:var(--blue-deep);font-weight:600}
+  .ins-b{padding:0.875rem 1rem}
+  .field{margin-bottom:0.75rem}
+  .field label{display:block;font-size:0.6562rem;color:var(--faint);margin-bottom:0.3125rem}
+  .field .val{font-size:0.75rem;color:var(--ink2);line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .kv{display:flex;justify-content:space-between;gap:0.75rem;font-size:0.6875rem;padding:0.25rem 0;color:var(--faint)}
+  .kv b{color:var(--ink2);font-weight:500;text-align:right;word-break:break-all}
+  .seg{border:0.0625rem solid var(--line);border-radius:0.6875rem;padding:0.5rem 0.625rem;margin-bottom:0.4375rem;background:rgba(255,255,255,.5)}
+  .seg .top{display:flex;justify-content:space-between;font-size:0.7188rem;margin-bottom:0.1875rem;color:var(--ink2)}
+  .seg .meta{font-size:0.6562rem;color:var(--faint)}
+
+  .chips{display:flex;gap:0.4375rem;flex-wrap:wrap;margin-bottom:0.875rem}
+  .chipbtn{
+    height:1.6875rem;padding:0 0.75rem;border-radius:1.25rem;border:0.0625rem solid rgba(15,23,42,.08);background:rgba(255,255,255,.52);
+    color:var(--muted);font-size:0.7188rem;box-shadow:inset 0 0.0625rem 0 rgba(255,255,255,.8);transition:.15s ease;
+  }
+  .chipbtn:hover{background:rgba(255,255,255,.8)}
+  .chipbtn.on{background:rgba(10,132,255,.12);border-color:rgba(10,132,255,.22);color:var(--blue-deep);font-weight:600}
+
+  .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem}
+  .take{border:0.0625rem solid rgba(255,255,255,.6);border-radius:0.875rem;overflow:hidden;background:rgba(255,255,255,.45);cursor:pointer;box-shadow:0 0.25rem 0.875rem rgba(15,23,42,.08);transition:transform .18s ease, box-shadow .18s ease}
+  .take:hover{transform:translateY(-2px);box-shadow:0 0.875rem 1.875rem rgba(15,23,42,.16)}
+  .take .ph{aspect-ratio:16/10;background:linear-gradient(150deg,#dbe7f6,#eef2f8);position:relative}
+  .take video{width:100%;height:100%;object-fit:cover;display:block}
+  .take .info{padding:0.5rem 0.625rem;display:flex;justify-content:space-between;align-items:center;font-size:0.6562rem;color:var(--muted);gap:0.375rem;background:rgba(255,255,255,.55)}
+
+  .take-actions{display:flex;gap:0.375rem;margin-left:auto}
+  .take-actions button{height:1.375rem;padding:0 0.5rem;border-radius:1rem;border:0.0625rem solid var(--line2);background:rgba(255,255,255,.65);font-size:0.65rem;color:var(--muted)}
+  .take-actions button.ok{color:var(--green-ink);border-color:rgba(48,209,88,.35);background:var(--green-soft)}
+  .take-actions button.ng{color:var(--red-ink);border-color:rgba(255,69,58,.3);background:var(--red-soft)}
+  .empty{padding:2.5rem 1rem;text-align:center;color:var(--faint);font-size:0.75rem}
+  .banner{display:none;margin-bottom:0.875rem;padding:0.625rem 0.875rem;border-radius:0.75rem;background:rgba(255,69,58,.10);border:0.0625rem solid rgba(255,69,58,.22);color:#a51f16;font-size:0.75rem}
+  .banner.on{display:block}
+
+  .modal{position:fixed;inset:0;background:rgba(12,20,33,.42);backdrop-filter:blur(0.875rem);display:none;align-items:center;justify-content:center;z-index:60;padding:4vh 4vw}
+  .modal.on{display:flex}
+  .modal .box{width:min(68.75rem,92vw);max-height:92vh;background:rgba(30,42,62,.97);border:0.0625rem solid rgba(255,255,255,.14);border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2.5rem 6.25rem rgba(0,0,0,.45)}
+  .modal .bar{display:flex;align-items:center;gap:0.625rem;padding:0.6875rem 0.9375rem;border-bottom:0.0625rem solid rgba(255,255,255,.09);font-size:0.75rem;color:#d5deea}
+  .modal video{width:100%;max-height:calc(92vh - 3rem);background:#000;display:block}
+
+  .setrow{display:grid;grid-template-columns:13.75rem 1fr;gap:0.875rem;align-items:center;padding:0.875rem 1rem;border-bottom:0.0625rem solid var(--line)}
+  .setrow:last-child{border-bottom:0}
+  .setrow .k{font-size:0.75rem;color:var(--ink2)}
+  .setrow .k small{display:block;color:var(--faint);font-size:0.6562rem;margin-top:0.125rem}
+  .setrow .v{font-size:0.7188rem;color:var(--muted);word-break:break-all}
+  code{font:0.6875rem ui-monospace,Menlo,monospace;background:rgba(15,23,42,.05);border:0.0625rem solid var(--line);border-radius:0.375rem;padding:0.1875rem 0.4375rem;color:var(--ink2)}
+
+
+  /* ---------- P1: 编辑 / 出片 ---------- */
+  .field input,.field textarea,.field select{
+    width:100%;background:rgba(255,255,255,.72);border:0.0625rem solid var(--line2);border-radius:0.5rem;
+    color:var(--ink);font:0.75rem/1.55 inherit;padding:0.4375rem 0.5625rem;outline:none;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(10,132,255,.55);box-shadow:0 0 0 0.1875rem rgba(10,132,255,.12)}
+  .ins-actions{display:flex;gap:0.4375rem;margin-top:0.875rem;max-width:28rem}
+  .ins-actions .btn{flex:1;justify-content:center}
+  .plan-box{border:0.0625rem solid var(--line);border-radius:0.6875rem;padding:0.625rem 0.6875rem;background:rgba(255,255,255,.45);margin-top:0.625rem}
+  .plan-box .head{display:flex;justify-content:space-between;font-size:0.6875rem;color:var(--muted);margin-bottom:0.375rem}
+  .plan-box .seg-line{display:flex;justify-content:space-between;font-size:0.6875rem;color:var(--ink2);padding:0.1875rem 0;border-bottom:0.0625rem dashed rgba(15,23,42,.06)}
+  .plan-box .seg-line:last-child{border-bottom:0}
+  .plan-box .prob{color:var(--red-ink);font-size:0.6562rem;margin-top:0.3125rem}
+  .plan-box .warn{color:var(--orange-ink);font-size:0.6562rem;margin-top:0.1875rem}
+  .frame-pick{display:flex;gap:0.4375rem;align-items:center;margin-top:0.375rem}
+  .frame-pick select{flex:1;min-width:0}
+  .dirty{color:var(--orange-ink);font-size:0.6562rem}
+
+  .run-modal .box{background:rgba(252,253,255,.96);border:0.0625rem solid rgba(255,255,255,.9);color:var(--ink)}
+  .run-modal .bar{color:var(--ink);border-bottom:0.0625rem solid var(--line)}
+  .run-body{padding:1rem 1.125rem;max-height:72vh;overflow:auto}
+  .form-row{display:grid;grid-template-columns:6.5rem 1fr;gap:0.75rem;align-items:center;margin-bottom:0.6875rem}
+  .form-row > label{font-size:0.7188rem;color:var(--muted)}
+  .form-row input[type=text],.form-row input[type=number],.form-row textarea,.form-row select{
+    width:100%;background:rgba(255,255,255,.8);border:0.0625rem solid var(--line2);border-radius:0.5rem;
+    padding:0.4375rem 0.5625rem;font:0.75rem/1.5 inherit;color:var(--ink);outline:none;
+  }
+  .form-row textarea{min-height:4rem;resize:vertical}
+  .form-row .inline-controls input[type=text],.form-row .inline-controls select{width:auto}
+  .seg-radio{display:flex;gap:0.375rem;flex-wrap:wrap}
+  .seg-radio button{height:1.75rem;padding:0 0.75rem;border-radius:0.5625rem;border:0.0625rem solid var(--line2);background:rgba(255,255,255,.6);font-size:0.7188rem;color:var(--muted)}
+  .seg-radio button.on{background:rgba(10,132,255,.12);border-color:rgba(10,132,255,.3);color:var(--blue-deep);font-weight:600}
+  .run-preview{margin-top:0.375rem;padding:0.625rem 0.75rem;border-radius:0.625rem;background:rgba(10,132,255,.06);border:0.0625rem solid rgba(10,132,255,.14);font-size:0.7188rem;line-height:1.75;color:var(--ink2)}
+  .run-error{margin-top:0.5rem;font-size:0.7188rem;color:var(--red-ink)}
+  .modal-actions{display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.875rem}
+  .run-card .log{max-height:11.25rem}
+  .spin{display:inline-block;width:0.625rem;height:0.625rem;border-radius:50%;border:0.125rem solid rgba(10,132,255,.25);border-top-color:var(--blue);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+
+  .palette{position:fixed;inset:0;background:rgba(12,20,33,.34);backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:70}
+  .palette.on{display:flex}
+  .pal{width:min(34rem,92vw);background:rgba(255,255,255,.97);border:0.0625rem solid rgba(255,255,255,.9);border-radius:0.9rem;box-shadow:0 30px 80px rgba(15,23,42,.35);overflow:hidden}
+  .pal input{width:100%;height:3rem;border:0;border-bottom:0.0625rem solid var(--line);background:transparent;padding:0 1rem;font-size:0.85rem;color:var(--ink);outline:none}
+  .pal .item{display:flex;align-items:center;gap:0.6rem;padding:0.55rem 1rem;font-size:0.78rem;color:var(--ink2);cursor:pointer}
+  .pal .item.sel{background:rgba(10,132,255,.10)}
+  .pal .item .k{margin-left:auto;color:var(--faint);font-size:0.65rem}
+  .pal-foot{padding:0.45rem 1rem;border-top:0.0625rem solid var(--line);font-size:0.62rem;color:var(--faint)}
+
+
+  .asset-group{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.45);padding:12px;margin-bottom:12px}
+  .asset-group .head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .asset-group .head .id{font:12px ui-monospace,Menlo,monospace;color:var(--blue-deep);font-weight:600}
+  .asset-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:8px}
+  .asset-thumb{border:1px solid rgba(255,255,255,.7);border-radius:10px;overflow:hidden;background:#eef3fa;position:relative;cursor:pointer}
+  .asset-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+  .asset-thumb .cap{padding:4px 6px;font-size:0.62rem;color:var(--muted);display:flex;justify-content:space-between;gap:4px;background:rgba(255,255,255,.75)}
+  .bind-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:0.75rem}
+  .bind-item img{width:3rem;height:2.2rem;object-fit:cover;border-radius:5px}
+
+
+  .img-viewer{position:fixed;inset:0;background:rgba(9,16,28,.62);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:80;padding:4vh 4vw}
+  .img-viewer.on{display:flex}
+  .iv-box{width:min(92vw,1400px);max-height:92vh;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.45);display:flex;flex-direction:column}
+  .iv-box img{width:100%;height:auto;max-height:82vh;object-fit:contain;display:block;background:#f4f7fb}
+  .iv-cap{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+  .iv-cap .spacer{flex:1}
+  .iv-cap span{color:var(--muted);font-size:0.7rem;margin-left:8px}
+  .asset-thumb{cursor:zoom-in}
+  #imgResults img{cursor:zoom-in}
+
+  .thumb-del{position:absolute;top:4px;right:4px;width:1.3rem;height:1.3rem;border-radius:50%;border:0;background:rgba(15,23,42,.55);color:#fff;font-size:0.85rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}
+  .asset-thumb:hover .thumb-del{opacity:1}
+
+  #s-storyboard .sb-sel,#s-storyboard #sbSelAll{width:1rem;height:1rem;margin:0 auto;display:block;accent-color:var(--blue)}
+  #s-storyboard th:first-child,#s-storyboard td:first-child{text-align:center}
+
+  @media (max-width:1180px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .strip{height:auto;grid-template-columns:repeat(4,1fr);grid-auto-rows:auto}
+    .strip .thumb{aspect-ratio:16/10;min-height:0}
+    .cols,.cols2{grid-template-columns:1fr}
+    .sb-layout{grid-template-columns:1fr}
+    .rev-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:900px){
+    .ins-grid{grid-template-columns:1fr}
+    .edit-grid{grid-template-columns:1fr}
+    .desktop{padding:0}
+    .window{border-radius:0}
+  }
+  @media (max-width:760px){
+    .rev-grid{grid-template-columns:1fr}
+    .fgrid{grid-template-columns:repeat(2,1fr)}
+    .strip{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .nav-pill,.nav,.tile,.take,.btn{transition:none!important}
+    .screen.active{animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="desktop">
+<div class="window">
+  <div class="titlebar">
+    <span class="tl r"></span><span class="tl y"></span><span class="tl g"></span>
+    <span class="win-title">H3 片场</span>
+    <span class="win-sub">· MindFrame 视频工作台</span>
+    <span class="spacer"></span>
+    <span class="win-badge">P1 可写</span>
+  </div>
+  <div class="app">
+  <aside class="rail">
+    <div class="logo">H3</div>
+    <div class="nav-list">
+      <div class="nav-pill" id="navPill"></div>
+    <button class="nav active" data-go="dashboard" title="总览"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+    <button class="nav" data-go="storyboard" title="分镜"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></button>
+    <button class="nav" data-go="assets" title="资产">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>
+    </button>
+    <button class="nav" data-go="images" title="图片">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+    </button>
+    <button class="nav" data-go="queue" title="出片"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="15" r="3"/></svg></button>
+    <button class="nav" data-go="review" title="审片"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg></button>
+    <button class="nav" data-go="clips" title="素材箱">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14"/><path d="M11 9l3 3-3 3z"/></svg>
+    </button>
+    <button class="nav" data-go="assembly" title="装配">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+    </button>
+    <button class="nav" data-go="settings" title="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3H9.8l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4.4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="p0">P1 可写</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="proj"><select id="projectSel"></select></div>
+      <span class="chip" id="phaseChip">—</span>
+      <span class="chip" id="matModeChip" title="素材形态 M0 纯提示词 / M1 编号占位 / M2 已入库">素材 —</span>
+      <span class="chip ro">可写模式</span>
+      <div class="spacer"></div>
+      <span class="chip"><span class="led off" id="envLed"></span><span id="envText">检测中…</span></span>
+      <button class="btn sm" id="paletteBtn">⌘K 命令</button>
+      <button class="btn sm" id="refreshBtn">刷新</button>
+    </header>
+
+    <div class="content">
+      <div class="banner" id="banner"></div>
+
+      <!-- 总览 -->
+      <section class="screen active" id="s-dashboard">
+        <div class="page-head">
+          <div><h1 id="dashTitle">总览</h1><div class="sub" id="dashSub">读取中…</div></div>
+          <div class="spacer"></div>
+          <button class="btn primary" id="newProjectBtn">新建项目</button>
+          <button class="btn" id="delProjectBtn" style="color:var(--red-ink)">删除项目</button>
+          <span class="chip" id="dashUpdated">—</span>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">镜头总数</div><div class="val num" id="kShots">—</div><div class="delta" id="kShotsSub">—</div></div>
+          <div class="card kpi"><div class="label">已出片镜头</div><div class="val num" id="kTakes">—</div><div class="delta" id="kTakesSub">—</div></div>
+          <div class="card kpi"><div class="label">审片通过</div><div class="val num" id="kApproved">—</div><div class="delta" id="kApprovedSub">—</div></div>
+          <div class="card kpi"><div class="label">已出片时长</div><div class="val num" id="kDur">—</div><div class="delta" id="kDurSub">—</div></div>
+        </div>
+        <div class="cols">
+          <div class="card">
+            <div class="card-h">最新批次队列 <span class="mini" id="qBatch">—</span><span class="spacer"></span><span class="chip" id="qCounts">—</span></div>
+            <div id="dashQueue"><div class="empty">加载中…</div></div>
+          </div>
+          <div class="card">
+            <div class="card-h">最近产出 <span class="mini" id="dashTakesCount">—</span><span class="spacer"></span><button class="btn sm" data-go="review">去审片</button></div>
+            <div class="strip" id="dashTakes"><div class="empty">加载中…</div></div>
+          </div>
+        </div>
+        <div class="cols2">
+          <div class="card">
+            <div class="card-h">最近日志 <span class="mini" id="logName">—</span><span class="spacer"></span><span class="chip">尾 40 行</span></div>
+            <div class="log" id="dashLog">加载中…</div>
+          </div>
+          <div class="card">
+            <div class="card-h">环境</div>
+            <div class="env" id="envGrid"><div><div class="k">—</div><div class="v">—</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分镜 -->
+      <section class="screen" id="s-storyboard">
+        <div class="page-head">
+          <div><h1>分镜</h1><div class="sub" id="sbSub">03_Storyboard/storyboard.csv · 可编辑</div></div>
+          <div class="spacer"></div>
+          <span class="chip" id="sbFps">—</span>
+          <button class="btn" id="importBtn">导入分镜</button>
+          <button class="btn" id="sbAutoBind">自动绑定资产</button>
+          <button class="btn" id="sbDelSel" style="color:var(--red-ink)" disabled>删除选中</button>
+          <button class="btn primary" id="sbRunBtn">出片</button>
+        </div>
+        <div class="chips" id="sbFilters">
+          <button class="chipbtn on" data-f="all">全部</button>
+          <button class="chipbtn" data-f="approved">已通过</button>
+          <button class="chipbtn" data-f="pending">待审/空</button>
+          <button class="chipbtn" data-f="no-take">未出片</button>
+        </div>
+        <div class="sb-layout">
+          <div class="card" style="overflow:hidden">
+            <div class="tablewrap">
+              <table>
+                <thead><tr>
+                  <th style="width:3rem"><input type="checkbox" id="sbSelAll" title="全选当前筛选"></th>
+                  <th style="width:4.625rem">镜头</th><th style="width:3.5rem">时长</th><th style="width:6.875rem">帧数 / 网格</th>
+                  <th style="width:9.375rem">场景</th><th style="width:5.75rem">状态</th><th>提示词 / 动作</th><th style="width:4.625rem">Take</th>
+                </tr></thead>
+                <tbody id="sbBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" id="sbInspector"><div class="empty">选择一个镜头</div></div>
+        </div>
+      </section>
+
+      <!-- 出片 -->
+            <!-- ================= ASSETS ================= -->
+      <section class="screen" id="s-assets">
+        <div class="page-head">
+          <div><h1>资产</h1><div class="sub" id="assetSub">05_References · 项目文件为真源</div></div>
+          <div class="spacer"></div>
+          <button class="btn" id="assetRebuild">重建索引</button>
+          <button class="btn primary" id="assetUploadBtn">上传资产</button>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">角色</div><div class="val num" id="assetChars">—</div><div class="delta">个角色资产组</div></div>
+          <div class="card kpi"><div class="label">场景</div><div class="val num" id="assetScenes">—</div><div class="delta">个场景资产组</div></div>
+          <div class="card kpi"><div class="label">图片总数</div><div class="val num" id="assetTotal">—</div><div class="delta">三视图 / 表情 / 场景</div></div>
+          <div class="card kpi"><div class="label">索引</div><div class="val num" id="assetIndex" style="font-size:1.3rem">—</div><div class="delta">可删除后重建</div></div>
+        </div>
+        <div id="assetGroups"><div class="empty">加载中…</div></div>
+      </section>
+
+      <!-- ================= IMAGES ================= -->
+      <section class="screen" id="s-images">
+        <div class="page-head">
+          <div><h1>图片</h1><div class="sub">Z-Image Turbo · 文字批量生成角色 / 场景图 → 资产库</div></div>
+          <div class="spacer"></div>
+          <button class="btn" id="imgExample">填入示例</button>
+          <button class="btn primary" id="imgRun">开始生成</button>
+        </div>
+        <div class="card" style="padding:14px">
+          <div class="card-h" style="border:0;padding:0 0 0.6rem">生成设置</div>
+          <div class="form-row"><label>目标项目</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="imgProject" style="min-width:16rem"></select>
+              <input id="imgNewName" placeholder="新项目名称" style="display:none;width:14rem">
+              <input id="imgNewId" placeholder="项目 ID（可空）" style="display:none;width:11rem">
+            </div>
+          </div>
+          <div class="form-row"><label>默认类型</label>
+            <select id="imgKind"><option value="character">角色</option><option value="scene">场景</option></select>
+            <label style="display:flex;gap:5px;align-items:center;font-size:0.72rem;margin-left:8px"><input type="checkbox" id="imgSplit" checked style="width:auto"> 角色三视图自动三等分</label>
+          </div>
+          <div class="form-row"><label>画幅 / 清晰度</label>
+            <div class="inline-controls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="imgAspect">
+                <option value="1:1">1:1</option>
+                <option value="16:9">16:9</option>
+                <option value="9:16">9:16</option>
+                <option value="4:3">4:3</option>
+                <option value="3:4">3:4</option>
+              </select>
+              <select id="imgQuality">
+                <option value="1k">1K（约 1MP）</option>
+                <option value="2k">2K（约 4MP）</option>
+                <option value="4k">4K（约 8MP，慢）</option>
+              </select>
+              <span class="dirty" id="imgDims" style="font-family:ui-monospace,Menlo,monospace"></span>
+              <input id="imgSeed" placeholder="seed（留空随机）" style="width:10rem">
+              <label style="display:flex;gap:5px;align-items:center;font-size:0.72rem"><input type="checkbox" id="imgOverwrite" style="width:auto"> 覆盖同名资产</label>
+            </div>
+          </div>
+          <div class="dirty">1K 约 12–15 秒/张；2K 约 1 分钟；4K（约 8MP）更慢且可能爆显存，建议先 2K。生成时不要同时跑 H3。</div>
+        </div>
+        <div class="card" style="padding:14px;margin-top:14px">
+          <div class="card-h" style="border:0;padding:0 0 0.6rem">① 三视图 / 场景提示词（每行：ID | 类型 | 提示词）</div>
+          <textarea id="imgTasks" rows="9" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:0.72rem;border:1px solid var(--line);border-radius:8px;padding:8px;background:rgba(255,255,255,.7)" placeholder="CHAR_001 | character | character reference sheet, three views, ...&#10;LOC_001 | scene | empty rocky coastline at dawn, ..."></textarea>
+          <div class="dirty" style="margin-top:6px">提示词可以直接粘贴云端大模型的输出；先生成三视图 / 场景图，再在下面做表情组。不含 ID 的行会按默认类型自动编号。</div>
+        </div>
+        <div class="card" style="padding:14px;margin-top:14px" id="imgExprCard">
+          <div class="card-h" style="border:0;padding:0 0 0.6rem">② 角色表情批量（需已有 front.png）</div>
+          <div class="form-row"><label>角色 ID / 强度</label>
+            <div class="inline-controls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input id="imgExprChar" placeholder="CHAR_001" style="width:12rem">
+              <select id="imgExprDenoise">
+                <option value="0.5">强度：轻微</option>
+                <option value="0.6" selected>强度：标准</option>
+                <option value="0.7">强度：夸张</option>
+              </select>
+              <button class="btn primary" id="imgExprRun">生成表情组</button>
+            </div>
+          </div>
+          <div class="form-row" style="align-items:flex-start"><label>基础描述</label>
+            <textarea id="imgExprBase" rows="3" style="flex:1;min-width:20rem;font-size:0.72rem;border:1px solid var(--line);border-radius:8px;padding:8px;background:rgba(255,255,255,.7)" placeholder="同一个人物的外观描述：年龄、发型、服装、光线、背景">young lighthouse keeper woman, long brown hair, dark blue coat, soft studio light, clean light gray background</textarea>
+          </div>
+          <div class="form-row"><label>表情</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.72rem">
+              <label><input type="checkbox" class="imgExpr" value="neutral" checked> 平静</label>
+              <label><input type="checkbox" class="imgExpr" value="smile" checked> 微笑</label>
+              <label><input type="checkbox" class="imgExpr" value="angry" checked> 生气</label>
+              <label><input type="checkbox" class="imgExpr" value="sad" checked> 悲伤</label>
+              <label><input type="checkbox" class="imgExpr" value="surprised" checked> 惊讶</label>
+              <label><input type="checkbox" class="imgExpr" value="thinking" checked> 思考</label>
+            </div>
+          </div>
+          <div class="dirty">基于该角色已有的 <code>front.png</code> 做 img2img，逐张改表情、保脸；1024 尺寸约 10–15 秒/个。结果存为 <code>CHAR_x.expr_*</code>，可直接绑定到镜头。</div>
+        </div>
+        <div class="card" style="padding:0;margin-top:14px" id="imgResultCard">
+          <div class="card-h">生成结果 <span class="mini" id="imgProgress">—</span></div>
+          <div class="tablewrap" style="max-height:46vh"><table><thead><tr><th>ID</th><th>类型</th><th>状态</th><th>预览</th><th>说明</th><th>操作</th></tr></thead><tbody id="imgResults"><tr><td colspan="6" class="empty">还没有任务</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+<section class="screen" id="s-queue">
+        <div class="page-head">
+          <div><h1>出片</h1><div class="sub" id="queueSub">state_*.json + manifest_*.jsonl · 可提交</div></div>
+          <div class="spacer"></div>
+          <span class="chip" id="queueChip">—</span>
+        </div>
+        <div class="card run-card" id="runCard" style="display:none;margin-bottom:0.875rem">
+          <div class="card-h">任务运行 <span class="mini" id="runBatch">—</span><span class="spacer"></span>
+            <span class="pill n" id="runState">—</span>
+            <button class="btn sm" id="runCancel">取消</button>
+          </div>
+          <div class="log" id="runLog">—</div>
+        </div>
+        <div class="chips" id="batchChips"></div>
+        <div class="card" style="margin-bottom:0.75rem;overflow:hidden">
+          <div class="tablewrap" style="max-height:46vh">
+            <table>
+              <thead><tr>
+                <th style="width:6rem">任务</th><th style="width:5.375rem">状态</th><th style="width:7.5rem">尺寸</th>
+                <th style="width:4rem">帧</th><th style="width:3.5rem">步</th><th style="width:6.875rem">seed</th>
+                <th style="width:5rem">耗时</th><th style="width:5.75rem">token</th><th>错误 / 输出</th>
+              </tr></thead>
+              <tbody id="queueBody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">日志 <span class="mini" id="qLogName">—</span><span class="spacer"></span><span class="chip">尾 120 行 · 4s 刷新</span></div>
+          <div class="log" id="queueLog">加载中…</div>
+        </div>
+      </section>
+
+      <!-- 审片 -->
+      <section class="screen" id="s-review">
+        <div class="page-head">
+          <div><h1>审片</h1><div class="sub" id="reviewSub">08_H3_Raw_Output · 只读预览</div></div>
+          <div class="spacer"></div>
+          <button class="btn" id="batchBtn">批次对比</button>
+          <span class="chip" id="reviewCount">—</span>
+        </div>
+        <div class="chips" id="reviewFilters"></div>
+        <div class="card" style="padding:0.75rem">
+          <div class="rev-grid" id="reviewGrid"><div class="empty">加载中…</div></div>
+        </div>
+      </section>
+
+      <!-- 素材箱 -->
+      <section class="screen" id="s-clips">
+        <div class="page-head">
+          <div><h1>素材箱</h1><div class="sub" id="clipsSub">跨批次片段 · 评分/标签 · 尾帧接力</div></div>
+          <div class="spacer"></div>
+          <span class="chip" id="clipsCount">—</span>
+          <button class="btn" id="clipsRefresh">刷新</button>
+        </div>
+        <div class="card" id="reworkCard" style="display:none;margin-bottom:14px">
+          <div class="card-h">返工队列 <span class="mini" id="reworkCount">—</span><span class="spacer"></span><span class="mini">评分 ≤2 自动入队</span></div>
+          <div id="reworkList"></div>
+        </div>
+        <div class="rev-grid" id="clipsGrid"><div class="empty">加载中…</div></div>
+      </section>
+
+      <!-- 设置 -->
+            <!-- ================= ASSEMBLY ================= -->
+      <section class="screen" id="s-assembly">
+        <div class="page-head">
+          <div><h1>装配</h1><div class="sub" id="asmSub">按分镜顺序拼接 take · 14_Final</div></div>
+          <div class="spacer"></div>
+          <button class="btn" id="asmRefresh">刷新</button>
+          <button class="btn primary" id="asmExportBtn">导出成片</button>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">可装配片段</div><div class="val num" id="asmFiles">—</div><div class="delta" id="asmShots">—</div></div>
+          <div class="card kpi"><div class="label">成片时长</div><div class="val num" id="asmDur">—</div><div class="delta">按 take 实际时长</div></div>
+          <div class="card kpi"><div class="label">分辨率</div><div class="val num" id="asmRes" style="font-size:1.4rem">—</div><div class="delta">混合分辨率请用重编码</div></div>
+          <div class="card kpi"><div class="label">缺口</div><div class="val num" id="asmGapCount">—</div><div class="delta" id="asmGapNames">—</div></div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-h">镜头顺序 <span class="mini" id="asmOrder">—</span><span class="spacer"></span><span class="chip" id="asmReady">—</span></div>
+          <div class="tablewrap" style="max-height:38vh">
+            <table>
+              <thead><tr><th style="width:5rem">镜头</th><th style="width:5.5rem">审片</th><th style="width:4.5rem">片段</th><th>take</th><th style="width:5rem">时长</th></tr></thead>
+              <tbody id="asmBody"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="cols2">
+          <div class="card">
+            <div class="card-h">导出</div>
+            <div class="ins-b">
+              <div class="field"><label>文件名</label><input id="asmName" placeholder="cut_20261128_172000"></div>
+              <div class="field"><label>模式</label>
+                <select id="asmMode"><option value="copy">直接拼接（-c copy，快、无损）</option><option value="reencode">重新编码（兼容不同参数）</option></select>
+              </div>
+              <div class="field"><label>字幕</label>
+                <label style="display:flex;gap:0.4rem;align-items:center;font-size:0.72rem;color:var(--ink2)"><input type="checkbox" id="asmSubs" style="width:auto"> 烧入字幕（libass，强制重编码）</label>
+                <input id="asmSubFile" value="11_Subtitles/subtitles.srt" style="margin-top:0.4rem">
+              </div>
+              <div class="dirty" id="asmHint">导出前会检查缺口与分辨率一致；产物写入 14_Final/。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h">装配日志 <span class="mini" id="asmLogName">—</span><span class="spacer"></span>
+              <button class="btn sm" id="asmCancel" style="display:none">取消</button>
+              <button class="btn sm" id="asmRerun" style="display:none">重跑</button>
+              <span class="pill n" id="asmState">—</span></div>
+            <div class="log" id="asmLog">—</div>
+          </div>
+        </div>
+        <div class="card" id="subsCard" style="margin-top:14px">
+          <div class="card-h">字幕检查 <span class="mini" id="subsFile">11_Subtitles/subtitles.srt</span><span class="spacer"></span>
+            <span class="pill n" id="subsState">—</span>
+            <button class="btn sm" id="subsRefresh">刷新</button>
+          </div>
+          <div class="ins-b" id="subsBody">—</div>
+        </div>
+        <div class="card" id="asmResult" style="display:none;margin-top:14px">
+          <div class="card-h">成片 <span class="mini" id="asmResultName">—</span></div>
+          <div id="asmPosterWrap" style="position:relative;display:none">
+            <img id="asmPoster" alt="成片预览" style="width:100%;display:block">
+            <button id="asmPlay" style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,16,28,.18)">
+              <span style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1rem;border-radius:2rem;background:rgba(255,255,255,.9);color:#0f172a;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.25)">▶ 播放成片</span>
+            </button>
+          </div>
+          <video id="asmVideo" controls playsinline preload="none" style="width:100%;max-height:60vh;background:#000;display:none"></video>
+        </div>
+      </section>
+<section class="screen" id="s-settings">
+        <div class="page-head"><div><h1>设置</h1><div class="sub">P1 可写；以下值来自服务端探测</div></div></div>
+        <div class="card" id="settingsCard"><div class="empty">加载中…</div></div>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+
+<div class="modal run-modal" id="runModal">
+  <div class="box" style="width:min(40rem,94vw)">
+    <div class="bar"><span>出片</span><span id="runModalSub" style="color:var(--faint);font-size:0.6875rem"></span><span class="spacer" style="flex:1"></span><button class="btn sm" id="runModalClose">关闭</button></div>
+    <div class="run-body">
+      <div class="form-row"><label>范围</label>
+        <div class="seg-radio" id="runScopes">
+          <button data-scope="shots" class="on">当前镜头</button>
+          <button data-scope="selected">选中镜头</button>
+          <button data-scope="all">整个项目</button>
+          <button data-scope="smoke">冒烟测试</button>
+        </div>
+      </div>
+      <div class="form-row"><label>批次名</label><input type="text" id="runBatchInput" placeholder="ui_20261128_160000"></div>
+      <div id="smokeFields" style="display:none">
+        <div class="form-row"><label>提示词</label><textarea id="smokePrompt" placeholder="冒烟用的短提示词"></textarea></div>
+        <div class="form-row"><label>规格</label>
+          <div style="display:flex;gap:0.5rem">
+            <input type="number" id="smokeW" value="480" step="32" title="宽">
+            <input type="number" id="smokeH" value="288" step="32" title="高">
+            <input type="number" id="smokeL" value="22" step="17" title="帧数">
+          </div>
+        </div>
+      </div>
+      <div class="form-row"><label>选项</label>
+        <div style="display:flex;gap:1rem;font-size:0.7188rem;color:var(--ink2)">
+          <label style="display:flex;gap:0.375rem;align-items:center"><input type="checkbox" id="optEnhance" style="width:auto"> Qwen 扩写</label>
+          <label style="display:flex;gap:0.375rem;align-items:center"><input type="checkbox" id="optNoStart" style="width:auto"> 不自动启动 ComfyUI</label>
+        </div>
+      </div>
+      <div class="dirty" style="margin-bottom:6px">任务会按顺序排队；H3 在 MPS 上并发不会更快，反而可能抢内存。</div>
+      <div class="run-preview" id="runPreview">—</div>
+      <div class="run-error" id="runError"></div>
+      <div class="modal-actions">
+        <button class="btn" id="runModalCancel">取消</button>
+        <button class="btn primary" id="runStartBtn">开始出片</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal run-modal" id="batchModal">
+  <div class="box" style="width:min(60rem,94vw)">
+    <div class="bar"><span>批次对比</span><span id="batchSub" style="color:var(--faint);font-size:0.7rem"></span><span class="spacer" style="flex:1"></span><button class="btn sm" id="batchClose">关闭</button></div>
+    <div class="run-body" style="max-height:74vh">
+      <div class="tablewrap" style="max-height:62vh"><table><thead><tr>
+        <th style="width:5rem">镜头</th><th style="width:6rem">段</th><th style="width:8rem">批次</th>
+        <th style="width:6rem">seed</th><th style="width:5rem">时长</th><th style="width:6rem">分辨率</th><th>文件</th>
+      </tr></thead><tbody id="batchBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<div class="palette" id="palette">
+  <div class="pal">
+    <input id="palInput" placeholder="跳转、搜索镜头、执行动作…" autocomplete="off">
+    <div id="palList"></div>
+    <div class="pal-foot">↑↓ 选择 · ⏎ 执行 · esc 关闭</div>
+  </div>
+</div>
+
+
+<div class="modal run-modal" id="assetModal">
+  <div class="box" style="width:min(34rem,94vw)">
+    <div class="bar"><span>上传资产</span><span class="spacer" style="flex:1"></span><button class="btn sm" id="assetModalClose">关闭</button></div>
+    <div class="run-body">
+      <div class="form-row"><label>类型</label>
+        <select id="assetKind"><option value="character">角色</option><option value="scene">场景</option></select></div>
+      <div class="form-row"><label>ID</label><input type="text" id="assetOwner" placeholder="CHAR_001 / LOC_001"></div>
+      <div class="form-row"><label>变体名</label><input type="text" id="assetVariant" placeholder="front / side / expr_smile / wide"></div>
+      <div class="form-row"><label>图片</label><input type="file" id="assetFile" accept="image/png,image/jpeg,image/webp"></div>
+      <div class="form-row"><label>选项</label>
+        <label style="display:flex;gap:0.4rem;align-items:center;font-size:0.72rem"><input type="checkbox" id="assetOverwrite" style="width:auto"> 覆盖同名变体</label></div>
+      <div class="run-error" id="assetError"></div>
+      <div class="modal-actions"><button class="btn" id="assetCancel">取消</button><button class="btn primary" id="assetSubmit">上传</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal run-modal" id="bindModal">
+  <div class="box" style="width:min(38rem,94vw)">
+    <div class="bar"><span>绑定参考资产</span><span id="bindShot" style="color:var(--faint);font-size:0.7rem"></span><span class="spacer" style="flex:1"></span><button class="btn sm" id="bindClose">关闭</button></div>
+    <div class="run-body">
+      <div id="bindList" style="max-height:50vh;overflow:auto"></div>
+      <div class="dirty" style="margin-top:0.5rem">保存后写入分镜的 reference_asset_ids；Ref2VA 出片时按这里的顺序作为 &lt;Picture 1&gt;…</div>
+      <div class="modal-actions"><button class="btn" id="bindCancel">取消</button><button class="btn primary" id="bindSave">保存绑定</button></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal run-modal" id="importModal">
+  <div class="box" style="width:min(52rem,94vw)">
+    <div class="bar"><span>导入分镜</span><span class="mini" style="color:var(--faint)">云端 JSON → storyboard.csv</span><span class="spacer" style="flex:1"></span><button class="btn sm" id="importClose">关闭</button></div>
+    <div class="run-body">
+      <div class="form-row"><label>JSON</label><input type="file" id="importFile" accept=".json,application/json"></div>
+      <textarea id="importJson" rows="10" placeholder='{"shots":[{"shot_id":"SH001","duration_sec":2.5,"visual_action":"...","characters":["CHAR_001"],"location":"LOC_001"}]}' style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:0.72rem;border:1px solid var(--line);border-radius:8px;padding:8px;background:rgba(255,255,255,.7)"></textarea>
+      <div class="form-row" style="margin-top:8px"><label>模式</label>
+        <select id="importMode">
+          <option value="merge">合并（按 shot_id 更新非空字段）</option>
+          <option value="append">只追加（已存在跳过）</option>
+          <option value="replace">整体替换（危险）</option>
+        </select></div>
+      <div id="importPreview" style="margin-top:8px;max-height:28vh;overflow:auto"></div>
+      <div class="run-error" id="importError"></div>
+      <div class="modal-actions">
+        <button class="btn" id="importSample">填入样例</button>
+        <button class="btn" id="importPreviewBtn">预览</button>
+        <button class="btn primary" id="importDoBtn">导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal run-modal" id="newProjModal">
+  <div class="box" style="width:min(58rem,95vw)">
+    <div class="bar"><span>新建项目</span><span class="mini" id="npStepLabel" style="color:var(--faint)">第 1 / 3 步</span><span class="spacer" style="flex:1"></span><button class="btn sm" id="npClose">关闭</button></div>
+    <div class="run-body">
+      <div id="npStep1">
+        <div class="form-row"><label>项目名称</label><input id="npName" placeholder="例如：雨夜东京 · 第一集"></div>
+        <div class="form-row"><label>项目 ID</label><input id="npId" placeholder="留空自动生成（PRJ-日期_名称）"></div>
+        <div class="form-row"><label>画幅 / 清晰度</label>
+          <div class="inline-controls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="npAspect">
+              <option value="16:9">16:9</option>
+              <option value="9:16">9:16</option>
+              <option value="1:1">1:1</option>
+              <option value="4:3">4:3</option>
+              <option value="3:4">3:4</option>
+            </select>
+            <select id="npQuality">
+              <option value="480p">480p</option>
+              <option value="720p" selected>720p</option>
+              <option value="1k">1K</option>
+              <option value="2k">2K</option>
+              <option value="4k">4K</option>
+            </select>
+            <span class="dirty" id="npDims" style="font-family:ui-monospace,Menlo,monospace"></span>
+            <input id="npFps" type="number" value="24" readonly style="width:5rem;opacity:.65" title="H3 固定 24fps，不能改"><span class="dirty">fps（H3 固定 24）</span>
+          </div>
+        </div>
+        <div class="dirty" id="npDimsHint" style="margin:-2px 0 8px">480p / 720p 是 H3 常用档；1K 以上 token 会超限，平台会拆段或降分辨率，不建议项目级使用。<br>fps 固定 24：H3 输出就是 24fps，改成 30/60 会让时长和帧数错位。</div>
+        <div class="form-row"><label>模板</label><select id="npTemplate"><option value="long_video">长视频</option><option value="shorts">短视频</option></select></div>
+        <div class="form-row"><label>素材形态</label><select id="npMaterialMode"><option value="M2">M2 · 已入库（推荐）</option><option value="M1">M1 · 编号占位</option><option value="M0">M0 · 纯提示词</option></select></div>
+        <div class="dirty" style="margin-top:-2px">M2 用资产库实图；M1 只写占位、出片前会提示；M0 忽略参考图和首尾帧，走 t2v。</div>
+        <div class="dirty" style="margin-top:6px">创建后会立即建立项目目录；取消会保留这个空项目，可在文件系统删除。</div>
+      </div>
+      <div id="npStep2" style="display:none">
+        <div class="form-row"><label>Qwen VL</label>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="pill n" id="npQwenChip"><span class="dot"></span>未启动</span>
+            <button class="btn sm" id="npQwenStart" type="button">启动</button>
+            <button class="btn sm" id="npQwenStop" type="button">停止</button>
+            <button class="btn sm" id="npQwenRecognize" type="button">重新识别全部</button>
+          </div>
+        </div>
+        <div class="dirty" id="npQwenHint" style="margin:-2px 0 8px">只在识别时启动；识别完点「停止」，避免和 H3 抢内存。未启动时回退文件名规则。</div>
+        <div class="form-row"><label>批量图片</label><input type="file" id="npFiles" accept="image/png,image/jpeg,image/webp" multiple></div>
+        <div class="dirty" id="npUploadState" style="margin:4px 0 8px">选择多张图后自动上传，下面表格确认每张图的归属。</div>
+        <div class="tablewrap" style="max-height:38vh"><table><thead><tr><th>预览</th><th>文件</th><th>类型</th><th>ID</th><th>变体</th><th>识别</th></tr></thead><tbody id="npTable"><tr><td colspan="6" class="empty">还没有图片</td></tr></tbody></table></div>
+      </div>
+      <div id="npStep3" style="display:none">
+        <div class="form-row"><label>分镜 JSON</label><input type="file" id="npStoryFile" accept=".json,application/json"></div>
+        <textarea id="npStoryboard" rows="9" placeholder='{"shots":[{"shot_id":"SH001","duration_sec":2.5,"visual_action":"...","characters":["CHAR_001"]}]}' style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:0.72rem;border:1px solid var(--line);border-radius:8px;padding:8px;background:rgba(255,255,255,.7)"></textarea>
+        <div class="form-row" style="margin-top:8px"><label></label><button class="btn sm" id="npPreviewBtn">预览分镜</button></div>
+        <div id="npPreview" style="margin-top:6px;max-height:24vh;overflow:auto"></div>
+      </div>
+      <div class="run-error" id="npError"></div>
+      <div class="modal-actions">
+        <button class="btn" id="npBack" style="display:none">上一步</button>
+        <button class="btn primary" id="npNext">下一步</button>
+        <button class="btn primary" id="npFinish" style="display:none">创建并导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="img-viewer" id="imgViewer">
+  <div class="iv-box">
+    <img id="imgViewerImg" alt="">
+    <div class="iv-cap">
+      <div><b id="imgViewerTitle">—</b><span id="imgViewerMeta"></span></div>
+      <button class="btn sm" id="imgViewerClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="bar"><span id="modalTitle">—</span><span class="spacer" style="flex:1"></span><span id="modalMeta" style="color:var(--dim)"></span><button class="btn sm" id="modalClose">关闭</button></div>
+    <video id="modalVideo" controls playsinline></video>
+  </div>
+</div>
+
+<script>
+const S = { projects: [], pid: null, detail: null, sb: null, queue: null, takes: [], env: null,
+            batch: null, filter: 'all', sbFilter: 'all', reviewShot: 'all',
+            plan: null, frames: [], editing: null, run: null, runTimer: null, runScope: 'shots',
+            asm: null, asmJob: null, asmTimer: null, subs: null, assets: null, sbSel: new Set() };
+let READY; const ready = new Promise(r=>{ READY=r; });
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDur(sec){
+  if(sec==null||isNaN(sec)) return '—';
+  if(sec<60) return (sec<10?sec.toFixed(1):Math.round(sec))+'s';
+  const m=Math.floor(sec/60), s=Math.round(sec%60);
+  return m+':'+String(s).padStart(2,'0');
+}
+const STATUS_CN={done:'完成',failed:'失败',running:'生成中',queued:'排队',pending:'等待',unknown:'未知'};
+function statusCn(s){ return STATUS_CN[s]||s; }
+function fmtSize(n){ if(!n) return '—'; const u=['B','KB','MB','GB']; let i=0; while(n>=1024&&i<u.length-1){n/=1024;i++;} return n.toFixed(i?1:0)+' '+u[i]; }
+function fmtTime(iso){ if(!iso) return '—'; return String(iso).replace('T',' ').slice(0,19); }
+function framesText(r){
+  if(r.frames_actual) return r.frames_actual + (r.frames_breakdown && r.frames_breakdown.indexOf('+')>0 ? ' ('+r.frames_breakdown+')' : '');
+  if(r.planned_frames) return r.planned_frames + ' → ' + r.grid_frames;
+  return '—';
+}
+function mediaUrl(file){ return '/media?project='+encodeURIComponent(S.pid)+'&path='+encodeURIComponent(file); }
+function showErr(msg){ const b=document.getElementById('banner'); b.textContent=msg; b.classList.add('on'); }
+function clearErr(){ document.getElementById('banner').classList.remove('on'); }
+
+async function api(path, opts){
+  const init = Object.assign({cache:'no-store'}, opts||{});
+  if(init.body && !init.headers) init.headers = {'content-type':'application/json'};
+  const r = await fetch(path, init);
+  if(!r.ok){ let t=''; try{ t=(await r.json()).error||''; }catch(e){} throw new Error(t||('HTTP '+r.status)); }
+  return r.json();
+}
+
+function movePill(name, animate){
+  const el = document.querySelector('.nav[data-go="'+name+'"]');
+  const pill = document.getElementById('navPill');
+  if(!el || !pill) return;
+  const target = el.offsetTop;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if(!animate || reduce || pill._y == null){
+    if(pill._raf) cancelAnimationFrame(pill._raf);
+    pill._raf = null; pill._y = target; pill._v = 0;
+    pill.style.transform = 'translate3d(0,'+target+'px,0)';
+    pill.style.scale = '1 1';
+    return;
+  }
+  startSpring(pill, target);
+}
+
+/* 临界偏欠阻尼弹簧：位置 + 速度驱动拉伸，到位自然收敛 */
+function startSpring(pill, target){
+  const k = 132, c = 17.5, m = 1;
+  let y = pill._y, v = pill._v || 0;
+  let stShown = 0;
+  let last = performance.now();
+  if(pill._raf) cancelAnimationFrame(pill._raf);
+
+  const step = (now)=>{
+    let dt = (now - last) / 1000; last = now;
+    dt = Math.min(0.034, Math.max(0.001, dt));
+    const sub = Math.max(1, Math.ceil(dt / 0.008));
+    const h = dt / sub;
+    for(let i=0;i<sub;i++){
+      const a = (-k * (y - target) - c * v) / m;
+      v += a * h; y += v * h;
+    }
+    const speed = Math.abs(v);
+    const stTarget = Math.min(0.16, speed * 0.00042);
+    stShown += (stTarget - stShown) * 0.28;
+    const sx = (1 - stShown * 0.55).toFixed(4);
+    const sy = (1 + stShown).toFixed(4);
+    pill.style.transform = 'translate3d(0,'+y.toFixed(2)+'px,0)';
+    pill.style.scale = sx + ' ' + sy;
+    pill._y = y; pill._v = v;
+
+    if(Math.abs(y - target) < 0.3 && speed < 7){
+      pill.style.transform = 'translate3d(0,'+target+'px,0)';
+      pill.style.scale = '1 1';
+      pill._y = target; pill._v = 0; pill._raf = null;
+      return;
+    }
+    pill._raf = requestAnimationFrame(step);
+  };
+  pill._raf = requestAnimationFrame(step);
+}
+
+function go(name){
+  ['dashboard','storyboard','assets','images','queue','review','clips','assembly','settings'].forEach(s=>{
+    const el=document.getElementById('s-'+s); if(el) el.classList.toggle('active', s===name);
+  });
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active', n.dataset.go===name));
+  movePill(name, true);
+  document.querySelector('.content').scrollTop=0;
+  if(name==='queue'){ loadQueue(); renderRunCard(); }
+  if(name==='review'){ loadTakes(); }
+  if(name==='clips'){ loadClips(); }
+  if(name==='storyboard'){ loadStoryboard(); }
+  if(name==='assets'){ loadAssets(); }
+  if(name==='images'){ ready.then(()=>{renderImageProjects();imgUpdateDims();}); }
+  if(name==='assembly'){ loadAssembly(); }
+  if(name==='settings'){ renderSettings(); }
+}
+
+// ---------------------------------------------------------------- data
+
+async function boot(){
+  try{
+    const d = await api('/api/projects');
+    S.projects = d.projects||[];
+    const sel = document.getElementById('projectSel');
+    sel.innerHTML = S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    if(!S.projects.length){ showErr('projects/ 下没有可读项目'); return; }
+    const saved = localStorage.getItem('h3wb.project');
+    S.pid = S.projects.some(p=>p.id===saved) ? saved : S.projects[0].id;
+    sel.value = S.pid;
+    sel.onchange = ()=>{ S.pid=sel.value; localStorage.setItem('h3wb.project',S.pid); loadAll(); };
+    READY();
+    await loadAll();
+    setInterval(tick, 6000);
+  }catch(e){ showErr('初始化失败：'+e.message); }
+}
+
+async function loadAll(){
+  clearErr();
+  try{
+    const [detail, sb, env, plan, frames, assets] = await Promise.all([
+      api('/api/projects/'+encodeURIComponent(S.pid)),
+      api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard'),
+      api('/api/env'),
+      api('/api/projects/'+encodeURIComponent(S.pid)+'/plan').catch(()=>null),
+      api('/api/projects/'+encodeURIComponent(S.pid)+'/first-frames').catch(()=>({frames:[]})),
+      api('/api/projects/'+encodeURIComponent(S.pid)+'/assets').catch(()=>null)
+    ]);
+    S.detail=detail; S.sb=sb; S.env=env; S.plan=plan; S.frames=(frames&&frames.frames)||[]; S.assets=assets;
+    renderHeader(); renderDashboard(); renderEnv(); renderSettings();
+    await loadQueue(); await loadTakes(); await loadRuns();
+  }catch(e){ showErr('加载失败：'+e.message); }
+}
+
+async function loadQueue(){
+  await ready;
+  if(!S.pid) return;
+  try{
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/queue');
+    S.queue = d.batches||[];
+    if(!S.batch && S.queue.length) S.batch = S.queue[S.queue.length-1].batch;
+    if(S.batch && !S.queue.some(b=>b.batch===S.batch) && S.queue.length) S.batch = S.queue[S.queue.length-1].batch;
+    renderQueue(); renderBatchChips(); renderDashQueue();
+    await loadLog();
+  }catch(e){ showErr('队列读取失败：'+e.message); }
+}
+
+async function loadLog(){
+  if(!S.pid) return;
+  const batch = S.batch;
+  const file = batch ? 'runner_'+batch+'.log' : '';
+  try{
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/logs?lines=120'+(file?('&file='+encodeURIComponent(file)):''));
+    document.getElementById('qLogName').textContent = d.file||'—';
+    document.getElementById('queueLog').textContent = d.text||'（空）';
+    document.getElementById('logName').textContent = d.file||'—';
+    const tail = (d.text||'').split('\n').slice(-40).join('\n');
+    document.getElementById('dashLog').textContent = tail||'（空）';
+  }catch(e){ /* 日志可缺省 */ }
+}
+
+async function loadTakes(){
+  await ready;
+  if(!S.pid) return;
+  try{
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/takes');
+    S.takes = d.takes||[];
+    renderTakes(); renderDashTakes();
+  }catch(e){ showErr('产出读取失败：'+e.message); }
+}
+
+async function loadStoryboard(){
+  await ready;
+  if(!S.pid) return;
+  try{
+    S.sb = await api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard');
+    S.plan = await api('/api/projects/'+encodeURIComponent(S.pid)+'/plan').catch(()=>S.plan);
+    renderStoryboard(); if(S.currentShot) renderInspector();
+  }catch(e){ showErr('分镜读取失败：'+e.message); }
+}
+
+async function tick(){
+  try{
+    const env = await api('/api/env'); S.env=env; renderEnv();
+    await loadQueue();
+    const detail = await api('/api/projects/'+encodeURIComponent(S.pid)); S.detail=detail;
+    renderHeader(); renderDashboard();
+  }catch(e){}
+}
+
+// ---------------------------------------------------------------- render
+
+function renderHeader(){
+  const m = (S.detail&&S.detail.meta)||{};
+  document.getElementById('phaseChip').textContent = (m.status||'unknown') + (m.format?(' · '+m.format):'');
+  const mm=(m.video&&m.video.material_mode)||'M2';
+  document.getElementById('matModeChip').textContent = '素材 '+mm;
+  document.getElementById('dashTitle').textContent = m.project_name || S.pid;
+  document.getElementById('dashSub').textContent = S.pid + ' · ' + (m.series||'—') + ' · ' + ((m.video&&m.video.fps)||24) + ' fps';
+  document.getElementById('sbFps').textContent = ((S.sb&&S.sb.fps)||24) + ' fps';
+  document.getElementById('dashUpdated').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN',{hour12:false});
+}
+
+function renderDashboard(){
+  const c = (S.detail&&S.detail.counts)||{shots:0,takes:0,shots_with_takes:0,approved:0};
+  document.getElementById('kShots').textContent = c.shots;
+  document.getElementById('kShotsSub').textContent = '已出片 ' + c.shots_with_takes + ' · 未出片 ' + Math.max(0,c.shots-c.shots_with_takes);
+  document.getElementById('kTakes').textContent = c.shots_with_takes;
+  document.getElementById('kTakesSub').textContent = 'take 总数 ' + c.takes + ' 条（含多 seed）';
+  document.getElementById('kApproved').textContent = c.approved;
+  document.getElementById('kApprovedSub').textContent = c.shots ? ('占镜头 ' + Math.round(c.approved/c.shots*100) + '%') : '—';
+  const dur = (S.detail&&S.detail.duration_actual)||0;
+  document.getElementById('kDur').textContent = fmtDur(dur);
+  document.getElementById('kDurSub').textContent = '去重后素材时长 · ' + ((S.detail&&S.detail.segments_done)||0) + ' 段';
+  renderDashQueue(); renderDashTakes();
+}
+
+function renderDashQueue(){
+  const box = document.getElementById('dashQueue');
+  const batches = S.queue||[];
+  if(!batches.length){ box.innerHTML='<div class="empty">还没有批次状态文件（state_*.json）</div>'; document.getElementById('qBatch').textContent='—'; document.getElementById('qCounts').textContent='—'; return; }
+  const b = batches.find(x=>x.batch===S.batch) || batches[batches.length-1];
+  document.getElementById('qBatch').textContent = b.batch;
+  document.getElementById('qCounts').textContent = Object.entries(b.counts).map(([k,v])=>statusCn(k)+' '+v).join(' · ');
+  const jobs = b.jobs.slice(0,5);
+  box.innerHTML = jobs.map(j=>{
+    const pill = j.status==='done'?'g':(j.status==='failed'?'r':'a');
+    const out = (j.outputs&&j.outputs[0]) ? j.outputs[0].split('/').pop() : (j.error?j.error:'—');
+    return `<div class="qrow">
+      <div class="qid">${esc(j.id)}</div>
+      <div>
+        <div class="qname">${esc(j.shot)} <span class="pill ${pill}"><span class="dot"></span>${esc(statusCn(j.status))}</span></div>
+        <div class="qmeta">${esc(j.width||'—')}×${esc(j.height||'—')} · ${esc(j.length||'—')} 帧 · seed ${esc(j.seed||'—')}</div>
+        <div class="qmeta" title="${esc(out)}">${esc(out)}</div>
+      </div>
+      <div class="qtime">${j.elapsed_s?fmtDur(j.elapsed_s):(j.finished_at?fmtTime(j.finished_at).slice(11):'—')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashTakes(){
+  const box = document.getElementById('dashTakes');
+  if(!S.takes.length){ box.innerHTML='<div class="empty">还没有产出</div>'; document.getElementById('dashTakesCount').textContent='0 条'; return; }
+  document.getElementById('dashTakesCount').textContent = S.takes.length + ' 条 take';
+  const recent = S.takes.slice().sort((a,b)=>b.mtime-a.mtime).slice(0,4);
+  box.innerHTML = recent.map(t=>tileHtml(t)).join('');
+  bindTiles(box);
+}
+
+function tileHtml(t){
+  return `<div class="tile" data-file="${esc(t.file)}" data-title="${esc(t.segment)}" data-meta="${esc((t.duration!=null?t.duration.toFixed(2)+'s':'')+' · '+(t.width||'?')+'×'+(t.height||'?')+' · seed '+t.seed)}">
+    <video src="${mediaUrl(t.file)}#t=0.1" preload="metadata" muted playsinline></video>
+    <span class="badge">${esc(t.segment)} · ${esc(t.batch)}</span>
+    <div class="play"></div>
+    <div class="ov"><span>${t.duration!=null?t.duration.toFixed(1)+'s':'—'}</span><span>${t.audio===false?'无音轨':'音轨 ✓'}</span></div>
+  </div>`;
+}
+
+function bindTiles(root){
+  root.querySelectorAll('.tile').forEach(el=>{
+    el.onclick = ()=>openModal(el.dataset.file, el.dataset.title, el.dataset.meta);
+  });
+}
+
+function renderEnv(){
+  const e = S.env||{};
+  const comfy = e.comfy||{}; const qwen=e.qwen||{};
+  const mem = e.mem||null; const disk=e.disk||null;
+  const led = document.getElementById('envLed');
+  const online = !!comfy.online;
+  led.className = 'led' + (online?'':' off');
+  document.getElementById('envText').textContent = online ? ('ComfyUI ' + (comfy.version||'在线')) : 'ComfyUI 离线';
+  const cells = [
+    ['ComfyUI :8188', `<span class="led ${comfy.online?'':'off'}"></span>${comfy.online?('在线 '+(comfy.version||'')):'离线'}`],
+    ['Qwen :8080', `<span class="led ${qwen.online?'':'off'}"></span>${qwen.online?'在线':'未启动'}`],
+    ['内存', mem ? ((mem.used/1073741824).toFixed(1)+' / '+(mem.total/1073741824).toFixed(0)+' GB') : '—'],
+    ['磁盘', disk ? ((disk.free/1073741824).toFixed(0)+' GB 可用') : '—']
+  ];
+  document.getElementById('envGrid').innerHTML = cells.map(([k,v])=>`<div><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('');
+}
+
+function renderBatchChips(){
+  const box = document.getElementById('batchChips');
+  const bs = S.queue||[];
+  if(!bs.length){ box.innerHTML=''; return; }
+  box.innerHTML = bs.map(b=>`<button class="chipbtn ${b.batch===S.batch?'on':''}" data-batch="${esc(b.batch)}">${esc(b.batch)} · ${b.jobs.length}</button>`).join('');
+  box.querySelectorAll('[data-batch]').forEach(el=>el.onclick=()=>{ S.batch=el.dataset.batch; renderBatchChips(); renderQueue(); loadLog(); });
+}
+
+function renderQueue(){
+  const body = document.getElementById('queueBody');
+  const b = (S.queue||[]).find(x=>x.batch===S.batch);
+  document.getElementById('queueChip').textContent = b ? (b.jobs.length+' 个任务') : '—';
+  document.getElementById('queueSub').textContent = 'state_*.json + manifest_*.jsonl · 可提交' + (b?(' · 批次 '+b.batch):'');
+  if(!b){ body.innerHTML='<tr><td colspan="9" class="empty">没有队列数据</td></tr>'; return; }
+  body.innerHTML = b.jobs.map(j=>{
+    const pill = j.status==='done'?'g':(j.status==='failed'?'r':'a');
+    const note = j.error ? j.error : ((j.outputs&&j.outputs[0])?j.outputs[0].split('/').pop():'—');
+    return `<tr>
+      <td class="mono">${esc(j.id)}</td>
+      <td><span class="pill ${pill}"><span class="dot"></span>${esc(statusCn(j.status))}</span></td>
+      <td class="mono">${esc(j.width||'—')}×${esc(j.height||'—')}</td>
+      <td class="num">${esc(j.length||'—')}</td>
+      <td class="num">${esc(j.steps||'—')}</td>
+      <td class="mono">${esc(j.seed||'—')}</td>
+      <td class="num">${j.elapsed_s?Math.round(j.elapsed_s)+'s':'—'}</td>
+      <td class="num">${j.tokens?Math.round(j.tokens/1000)+'k':'—'}</td>
+      <td title="${esc(note)}" style="${j.error?'color:var(--red)':''}">${esc(note)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderStoryboard(){
+  const rows = (S.sb&&S.sb.rows)||[];
+  document.getElementById('sbSub').textContent = '03_Storyboard/storyboard.csv · ' + rows.length + ' 个镜头 · 可编辑';
+  const body = document.getElementById('sbBody');
+  const f = S.sbFilter;
+  const filtered = rows.filter(r=>{
+    if(f==='approved') return r.review_status==='approved';
+    if(f==='pending') return r.review_status!=='approved';
+    if(f==='no-take') return !r.takes.length;
+    return true;
+  });
+  const allIds=new Set(rows.map(r=>r.shot_id));
+  [...S.sbSel].forEach(id=>{ if(!allIds.has(id)) S.sbSel.delete(id); });
+  if(!filtered.length){ body.innerHTML='<tr><td colspan="8" class="empty">没有匹配的镜头</td></tr>'; updateSbSelUI(); return; }
+  body.innerHTML = filtered.map(r=>{
+    const pill = r.review_status==='approved'?'g':(r.review_status?'a':'n');
+    const label = r.review_status==='approved'?'已通过':(r.review_status||'待审');
+    return `<tr data-shot="${esc(r.shot_id)}" class="${r.shot_id===S.currentShot?'sel':''}">
+      <td><input type="checkbox" class="sb-sel" data-shot="${esc(r.shot_id)}" ${S.sbSel.has(r.shot_id)?'checked':''}></td>
+      <td class="mono">${esc(r.shot_id)}</td>
+      <td class="num">${r.duration_sec?r.duration_sec.toFixed(1)+'s':'—'}</td>
+      <td class="mono">${framesText(r)}</td>
+      <td>${esc(r.location||'—')}</td>
+      <td><span class="pill ${pill}"><span class="dot"></span>${esc(label)}</span></td>
+      <td title="${esc(r.visual_action)}">${esc(r.visual_action||'—')}</td>
+      <td class="num">${r.takes.length||0}</td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('tr[data-shot]').forEach(tr=>{
+    tr.onclick = ()=>{ S.currentShot=tr.dataset.shot; renderStoryboard(); renderInspector(); };
+  });
+  body.querySelectorAll('.sb-sel').forEach(cb=>{
+    cb.onclick = (e)=>{
+      e.stopPropagation();
+      const id=cb.dataset.shot;
+      if(cb.checked) S.sbSel.add(id); else S.sbSel.delete(id);
+      updateSbSelUI();
+    };
+  });
+  updateSbSelUI();
+  if(!S.currentShot && filtered.length) { S.currentShot = filtered[0].shot_id; renderInspector(); }
+  else if(S.currentShot) renderInspector();
+}
+
+function planFor(sid){ return (S.plan && S.plan.shots && S.plan.shots[sid]) || null; }
+
+function beginEdit(r){
+  S.editing = { shot_id: r.shot_id, draft: {
+    visual_action: r.visual_action || '',
+    duration_sec: String(r.duration_sec || ''),
+    shot_size: r.shot_size || '',
+    camera_move: r.camera_move || '',
+    location: r.location || '',
+    characters: r.characters || '',
+    dialogue_or_vo: r.dialogue || '',
+    sound_cue: r.sound || '',
+    h3_prompt_status: r.prompt_status || '',
+    h3_steps: r.h3_steps || '',
+    h3_seed: r.h3_seed || ''
+  }};
+  renderInspector();
+}
+
+async function saveEdit(){
+  const ed = S.editing; if(!ed) return;
+  const btn = document.getElementById('saveEditBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
+  try{
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard/save', {
+      method:'POST', body: JSON.stringify({shot_id: ed.shot_id, fields: ed.draft, expected_mtime_ns: S.sb.mtime_ns})
+    });
+    S.sb.mtime_ns = d.mtime_ns; S.editing = null;
+    await loadStoryboard();
+  }catch(e){
+    if(/修改/.test(e.message)){ alert('文件已被其他程序修改，已为你刷新。'); S.editing=null; await loadStoryboard(); }
+    else alert('保存失败：'+e.message);
+  }
+}
+
+async function bindFrame(clear, kind='first'){
+  const r = ((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  if(!r) return;
+  const sel = document.getElementById(kind==='last'?'lastFrameSel':'frameSel');
+  const path = clear ? '' : (sel ? sel.value : '');
+  if(!clear && !path){ alert(kind==='last'?'先选择一张尾帧':'先选择一张首帧'); return; }
+  try{
+    const ep = kind==='last'?'last-frame':'first-frame';
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/'+ep, {
+      method:'POST', body: JSON.stringify({shot_id:r.shot_id, path:path, expected_mtime_ns:S.sb.mtime_ns})
+    });
+    S.sb.mtime_ns = d.mtime_ns;
+    await loadStoryboard();
+  }catch(e){ alert('绑定失败：'+e.message); }
+}
+
+async function setSlots(clear){
+  const r=((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  if(!r) return;
+  if(!clear && !(r.refs||'').split(';').filter(Boolean).length){ alert('这个镜头还没有参考图'); return; }
+  if(!confirm(clear?'解除全片图槽锁定？':'用本镜参考图顺序锁定全片图槽？')) return;
+  try{
+    await api('/api/projects/'+encodeURIComponent(S.pid)+'/ref-slots',{method:'POST',body:JSON.stringify({shot_id:r.shot_id, clear:!!clear})});
+    await loadAll(); renderInspector();
+  }catch(e){ alert('图槽操作失败：'+e.message); }
+}
+
+function renderInspector(){
+  const r = ((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  const box = document.getElementById('sbInspector');
+  if(!r){ box.innerHTML='<div class="empty">选择一个镜头</div>'; return; }
+  const p = planFor(r.shot_id);
+  const ed = S.editing && S.editing.shot_id===r.shot_id ? S.editing : null;
+  const d = ed ? ed.draft : {};
+  const v = (k)=> ed ? (d[k]!==undefined?d[k]:'') : (r[k]||'');
+
+  const segs = (p && p.segments || []).map(sg=>`<div class="seg-line"><span class="mono">${esc(sg.segment_id)}</span>
+    <span>${sg.length} 帧 · ${Math.round((sg.tokens||0)/1000)}k · ${esc(sg.mode||'')}${sg.refs?(' · '+sg.refs+' 参考'):''}</span></div>`).join('')
+    || '<div class="meta" style="color:var(--faint);font-size:0.6875rem">没有可执行分段（检查提示词与时长）</div>';
+  const problems = p && p.problems && p.problems.length ? `<div class="prob">${p.problems.map(esc).join('<br>')}</div>` : '';
+  const warns = p && p.warnings && p.warnings.length ? `<div class="warn">${p.warnings.slice(0,3).map(esc).join('<br>')}</div>` : '';
+  const slots = (((S.detail||{}).meta||{}).video||{}).ref_slots || [];
+  const slotHtml = `<div class="dirty" style="margin-top:0.4rem">图槽：${slots.length?esc(slots.join(' → ')):'未锁定'}</div>
+    <div style="display:flex;gap:0.375rem;margin-top:0.3rem">
+      <button class="btn sm" id="lockSlotsBtn">${slots.length?'按本镜更新':'锁定全片图槽'}</button>
+      ${slots.length?'<button class="btn sm" id="clearSlotsBtn">解除</button>':''}
+    </div>`;
+
+  const curFrame = r.h3_first_frame || (p && p.segments && p.segments[0] && p.segments[0].first_frame) || '';
+  const curLast = r.h3_last_frame || '';
+  const frameOpts = ['<option value="">（不绑定）</option>'].concat((S.frames||[]).map(f=>
+    `<option value="${esc(f.rel)}" ${f.rel===curFrame?'selected':''}>${esc(f.name)}</option>`)).join('');
+  const lastFrameOpts = ['<option value="">（不绑定）</option>'].concat((S.frames||[]).map(f=>
+    `<option value="${esc(f.rel)}" ${f.rel===curLast?'selected':''}>${esc(f.name)}</option>`)).join('');
+
+  const view = `
+      <div class="field"><label>画面与动作</label><div class="val">${esc(r.visual_action||'—')}</div></div>
+      <div class="field"><label>台词 / 旁白</label><div class="val">${esc(r.dialogue||'—')}</div></div>
+      <div class="field"><label>声音</label><div class="val">${esc(r.sound||'—')}</div></div>
+      <div class="field"><label>场景 / 角色</label><div class="val">${esc(r.location||'—')}${r.characters?(' · '+esc(r.characters)):''}</div></div>
+      <div class="kv"><span>时间码</span><b>${esc(r.start||'—')} · ${r.duration_sec?r.duration_sec.toFixed(1)+'s':'—'}</b></div>
+      <div class="kv"><span>生成方式</span><b>${esc(r.generation_method||'—')}</b></div>
+      <div class="kv"><span>生成模式</span><b>${esc(r.h3_mode||'custom')}</b></div>
+      <div class="kv"><span>提示词状态</span><b>${esc(r.prompt_status||'—')}</b></div>
+      <div class="kv"><span>参考资产</span><b>${esc(r.refs||'—')}</b></div>
+      <div class="kv"><span>参考音/视频</span><b>${(r.h3_ref_audios||'').split(';').filter(Boolean).length} 音频 · ${(r.h3_ref_videos||'').split(';').filter(Boolean).length} 视频</b></div>`;
+
+  const edit = `
+      <div class="edit-grid">
+        <div class="field wide">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+            <label style="margin:0">画面与动作（提示词主体）</label>
+            <button class="btn sm" id="longTemplateBtn" type="button">长镜头模板</button>
+            <button class="btn sm" id="enhanceBtn" type="button">Qwen 扩写</button>
+          </div>
+          <textarea id="editPrompt" data-edit="visual_action" rows="4" style="margin-top:0.35rem">${esc(v('visual_action'))}</textarea>
+        </div>
+        <div class="field"><label>台词 / 旁白</label><input data-edit="dialogue_or_vo" value="${esc(v('dialogue_or_vo'))}"></div>
+        <div class="field"><label>声音</label><input data-edit="sound_cue" value="${esc(v('sound_cue'))}"></div>
+        <div class="field"><label>时长（秒）</label><input data-edit="duration_sec" type="number" step="0.1" min="0.1" max="600" value="${esc(v('duration_sec'))}"></div>
+        <div class="field"><label>提示词状态</label>
+          <select data-edit="h3_prompt_status">
+            ${['approved','pending','draft','ng','ready',''].map(x=>`<option value="${x}" ${String(v('h3_prompt_status'))===x?'selected':''}>${x||'（空）'}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>景别</label><input data-edit="shot_size" value="${esc(v('shot_size'))}" placeholder="wide"></div>
+        <div class="field"><label>运镜</label><input data-edit="camera_move" value="${esc(v('camera_move'))}" placeholder="slow push-in"></div>
+        <div class="field"><label>场景</label><input data-edit="location" value="${esc(v('location'))}" placeholder="location"></div>
+        <div class="field"><label>角色</label><input data-edit="characters" value="${esc(v('characters'))}" placeholder="characters"></div>
+        <div class="field"><label>生成模式</label>
+          <select data-edit="h3_mode">
+            ${['','fast','balanced','quality'].map(x=>`<option value="${x}" ${String(v('h3_mode'))===x?'selected':''}>${x||'custom（用步数）'}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>步数（custom 时用，1–8）</label><input data-edit="h3_steps" type="number" min="1" max="8" value="${esc(v('h3_steps'))}"></div>
+        <div class="field"><label>seed（留空=稳定 seed）</label><input data-edit="h3_seed" type="number" value="${esc(v('h3_seed'))}"></div>
+        <div class="field wide"><label>参考音频（路径，; 分隔，最多 3）</label><input data-edit="h3_ref_audios" value="${esc(v('h3_ref_audios'))}" placeholder="05_References/audio/voice.m4a"></div>
+        <div class="field wide"><label>参考视频（路径，; 分隔，最多 3；需 24fps）</label><input data-edit="h3_ref_videos" value="${esc(v('h3_ref_videos'))}" placeholder="05_References/video/motion.mp4"></div>
+      </div>
+      <div class="dirty">保存会原子替换 storyboard.csv，并保留 .bak；若文件被 CLI 改过会提示刷新。</div>`;
+
+  box.innerHTML = `
+    <div class="ins-h"><span class="id">${esc(r.shot_id)}</span>
+      <span style="color:var(--muted);font-size:0.7188rem">${esc(r.shot_size||'')}${r.camera_move?(' · '+esc(r.camera_move)):''}</span>
+      <span style="flex:1"></span>
+      <span class="pill ${r.review_status==='approved'?'g':'n'}"><span class="dot"></span>${esc(r.review_status==='approved'?'已通过':(r.review_status||'待审'))}</span>
+    </div>
+    <div class="ins-b">
+      <div class="ins-grid ${ed?'editing':''}">
+        <div class="ins-main">
+          ${ed ? `<div class="dirty" style="margin-bottom:0.6rem">当前计划：${p?(p.count+' 段 · '+p.frames+' 帧 · '+Math.round(p.tokens/1000)+'k tokens'):'—'}（保存后重算）</div>` : ''}
+          ${ed ? edit : view}
+        </div>
+        ${ed ? '' : `<div class="ins-side">
+          <div class="plan-box">
+            <div class="head"><span>执行计划</span><span>${p?`${p.count} 段 · ${p.frames} 帧 · ${Math.round(p.tokens/1000)}k tokens`:'—'}</span></div>
+            ${segs}${problems}${warns}${slotHtml}
+          </div>
+          <div class="field" style="margin-top:0.625rem"><label>首帧（06_First_Frames）</label>
+            <div class="frame-pick"><select id="frameSel">${frameOpts}</select></div>
+            <div style="display:flex;gap:0.375rem;margin-top:0.4375rem">
+              <button class="btn sm" id="bindFrameBtn">绑定</button>
+              <button class="btn sm" id="clearFrameBtn">清除</button>
+            </div>
+            <div class="dirty" style="margin-top:0.3125rem">${curFrame?('当前：'+esc(curFrame)):((p&&p.segments&&p.segments[0]&&p.segments[0].mode==='r2v')?'Ref2VA 使用参考资产，不需要首帧':'未绑定；i2v 镜头会因缺首帧被计划拒绝')}</div>
+          </div>
+          <div class="field" style="margin-top:0.625rem"><label>尾帧（可选，锁结束构图）</label>
+            <div class="frame-pick"><select id="lastFrameSel">${lastFrameOpts}</select></div>
+            <div style="display:flex;gap:0.375rem;margin-top:0.4375rem">
+              <button class="btn sm" id="bindLastFrameBtn">绑定尾帧</button>
+              <button class="btn sm" id="clearLastFrameBtn">清除</button>
+            </div>
+            <div class="dirty" style="margin-top:0.3125rem">${curLast?('当前：'+esc(curLast)+'（会走 first+last frame 模式）'):'不绑定则按首帧/参考图模式'}</div>
+          </div>
+        </div>`}
+      </div>
+      <div class="ins-actions">
+        ${ed ? `<button class="btn primary" id="saveEditBtn">保存</button><button class="btn" id="cancelEditBtn">取消</button>`
+             : `<button class="btn" id="editBtn">编辑</button><button class="btn" id="bindAssetBtn">参考资产</button><button class="btn" id="delShotBtn" style="color:var(--red-ink)">删除镜头</button><button class="btn primary" id="shotRunBtn">出片此镜</button>`}
+      </div>
+    </div>`;
+
+  if(ed){
+    box.querySelectorAll('[data-edit]').forEach(el=>{
+      el.addEventListener('input', ()=>{ S.editing.draft[el.dataset.edit]=el.value; });
+    });
+    const eb=document.getElementById('enhanceBtn');
+    if(eb) eb.onclick = enhancePrompt;
+    const lb=document.getElementById('longTemplateBtn');
+    if(lb) lb.onclick = applyLongTemplate;
+    document.getElementById('saveEditBtn').onclick = saveEdit;
+    document.getElementById('cancelEditBtn').onclick = ()=>{ S.editing=null; renderInspector(); };
+  } else {
+    document.getElementById('editBtn').onclick = ()=>beginEdit(r);
+    document.getElementById('shotRunBtn').onclick = ()=>openRunModal('shots');
+    const bb=document.getElementById('bindAssetBtn'); if(bb) bb.onclick = openBindModal;
+    const db=document.getElementById('delShotBtn'); if(db) db.onclick = deleteShot;
+  }
+  const bf=document.getElementById('bindFrameBtn'); if(bf) bf.onclick = ()=>bindFrame(false,'first');
+  const cf=document.getElementById('clearFrameBtn'); if(cf) cf.onclick = ()=>bindFrame(true,'first');
+  const bl=document.getElementById('bindLastFrameBtn'); if(bl) bl.onclick = ()=>bindFrame(false,'last');
+  const cl=document.getElementById('clearLastFrameBtn'); if(cl) cl.onclick = ()=>bindFrame(true,'last');
+  const ls=document.getElementById('lockSlotsBtn'); if(ls) ls.onclick = ()=>setSlots(false);
+  const cs=document.getElementById('clearSlotsBtn'); if(cs) cs.onclick = ()=>setSlots(true);
+}
+
+function renderTakes(){
+  const grid = document.getElementById('reviewGrid');
+  const shots = Array.from(new Set(S.takes.map(t=>t.shot))).sort();
+  const fbox = document.getElementById('reviewFilters');
+  fbox.innerHTML = ['all'].concat(shots).map(s=>`<button class="chipbtn ${S.reviewShot===s?'on':''}" data-shot="${esc(s)}">${s==='all'?'全部':esc(s)}</button>`).join('');
+  fbox.querySelectorAll('[data-shot]').forEach(el=>el.onclick=()=>{ S.reviewShot=el.dataset.shot; renderTakes(); });
+  const list = S.takes.filter(t=>S.reviewShot==='all'||t.shot===S.reviewShot);
+  document.getElementById('reviewCount').textContent = list.length + ' 条 take';
+  if(!list.length){ grid.innerHTML='<div class="empty">没有产出文件</div>'; return; }
+  grid.innerHTML = list.map(t=>`<div class="take" data-file="${esc(t.file)}" data-title="${esc(t.segment)}" data-meta="${esc((t.duration!=null?t.duration.toFixed(2)+'s':'')+' · '+(t.width||'?')+'×'+(t.height||'?')+' · seed '+t.seed+' · '+fmtSize(t.size))}">
+    <div class="ph"><video src="${mediaUrl(t.file)}#t=0.1" preload="metadata" muted playsinline></video>
+      <span class="badge" style="position:absolute;top:0.375rem;right:0.375rem;font-size:0.5938rem;padding:0.0625rem 0.3125rem;border-radius:0.25rem;background:rgba(0,0,0,.6);color:#dfe6f1">${esc(t.batch)}</span></div>
+    <div class="info"><span title="${esc(t.batch)}">${esc(t.segment)} · ${t.duration!=null?t.duration.toFixed(1)+'s':'—'}</span>
+      <span class="pill ${t.audio===false?'r':'g'}">${t.audio===false?'无音轨':'音轨 ✓'}</span>
+      <span class="take-actions"><button class="ok" data-ok="${esc(t.shot)}" data-seg="${esc(t.segment)}">通过</button><button class="ng" data-ng="${esc(t.shot)}" data-seg="${esc(t.segment)}">NG</button><button data-psnr="${esc(t.file)}">PSNR</button></span></div>
+  </div>`).join('');
+  grid.querySelectorAll('.take').forEach(el=>el.onclick=()=>openModal(el.dataset.file, el.dataset.title, el.dataset.meta));
+  grid.querySelectorAll('[data-ok]').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); markReview(b.dataset.ok,'approved',b.dataset.seg); });
+  grid.querySelectorAll('[data-ng]').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); markReview(b.dataset.ng,'ng',b.dataset.seg); });
+  grid.querySelectorAll('[data-psnr]').forEach(b=>b.onclick=async(e)=>{ e.stopPropagation(); await verifyTake(b.dataset.psnr); });
+  document.getElementById('reviewSub').textContent = '08_H3_Raw_Output · ' + shots.length + ' 个镜头 · 通过/NG 直接写回 review_status';
+}
+
+async function verifyTake(file){
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/takes/verify',{method:'POST',body:JSON.stringify({file:file})});
+    if(!d.ok){ alert('PSNR 失败：'+(d.error||'未知错误')); return; }
+    const lines=Object.entries(d.psnr||{}).map(([k,v])=>k+': '+(v==null?'—':v.toFixed(2)+' dB'));
+    alert('PSNR '+file+'\n'+lines.join('\n')+'\n平均: '+(d.average==null?'—':d.average)+' dB\n'+d.note);
+  }catch(e){ alert('PSNR 失败：'+e.message); }
+}
+
+function renderSettings(){
+  const e = S.env||{};
+  const m = (S.detail&&S.detail.meta)||{};
+  const rows = [
+    ['工作区', e.workspace||'—'],
+    ['项目目录', (e.workspace||'') + '/projects/' + (S.pid||'')],
+    ['ComfyUI', (e.comfy&&e.comfy.online?('在线 · '+(e.comfy.version||'')):'离线') + ' · http://127.0.0.1:8188'],
+    ['提示词引擎', (e.qwen&&e.qwen.online?'在线':'未启动') + ' · http://127.0.0.1:8080'],
+    ['帧率 / 画幅', ((m.video&&m.video.fps)||24) + ' fps · ' + ((m.video&&m.video.aspect_ratio)||'—')],
+    ['守卫阈值', 'tokens ≤ 60000 · 720p 单段 ≤ 56 帧 · steps ∈ [1,8]（由 h3_core 执行，工作台只展示）'],
+    ['本阶段', 'P0 只读：不写入项目文件、不提交任务、不改工作流'],
+    ['数据来源', 'project.json · storyboard.csv · job_index.csv · state_*.json · manifest_*.jsonl · 08_H3_Raw_Output']
+  ];
+  document.getElementById('settingsCard').innerHTML = rows.map(([k,v])=>`<div class="setrow"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+}
+
+
+// ---------------------------------------------------------------- P1: runs
+
+function stampBatch(){
+  const d = new Date(), p = (n)=>String(n).padStart(2,'0');
+  return 'ui_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+}
+
+function shotPlanNow(){
+  const r = ((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  return r ? planFor(r.shot_id) : null;
+}
+
+function openRunModal(scope){
+  S.runScope = scope || (S.sbSel && S.sbSel.size ? 'selected' : 'all');
+  document.getElementById('runModal').classList.add('on');
+  document.getElementById('runError').textContent = '';
+  document.getElementById('runBatchInput').value = stampBatch();
+  const row = ((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  document.getElementById('smokePrompt').value = row ? (row.visual_action||'') : '';
+  document.querySelectorAll('#runScopes button').forEach(b=>b.classList.toggle('on', b.dataset.scope===S.runScope));
+  document.getElementById('smokeFields').style.display = S.runScope==='smoke' ? 'block' : 'none';
+  updateRunPreview();
+}
+
+function closeRunModal(){ document.getElementById('runModal').classList.remove('on'); }
+
+function fmtMinutes(tokens){
+  const m = tokens/12240; // 51520 tokens ≈ 250s on this machine
+  if(m < 1) return '<1 分钟';
+  return (m < 10 ? m.toFixed(1) : Math.round(m)) + ' 分钟';
+}
+
+function updateRunPreview(){
+  const box = document.getElementById('runPreview');
+  if(S.runScope==='shots'){
+    const p = shotPlanNow();
+    if(!p){ box.textContent = '当前镜头没有可执行计划（先修正提示词/时长）'; return; }
+    const probs = (p.problems||[]).length ? ('；阻塞：'+p.problems.join('；')) : '';
+    const modes = [...new Set((p.segments||[]).map(x=>x.mode))];
+    const isRef = modes.includes('r2v');
+    const refN = (p.segments&&p.segments[0]&&p.segments[0].refs)||0;
+    const modeTxt = isRef ? ('Ref2VA · '+refN+' 张参考') : '首帧/文生';
+    const est = isRef ? fmtMinutes(p.tokens*2.5) : fmtMinutes(p.tokens);
+    box.innerHTML = `镜头 <b>${esc(S.currentShot)}</b> · ${modeTxt} · ${p.count} 段 · ${p.frames} 帧 · ${Math.round(p.tokens/1000)}k tokens · 预计 ${est}${isRef?'（Ref2VA 较重）':''}${probs?'<br><span style="color:var(--red-ink)">'+esc(probs)+'</span>':''}`;
+  } else if(S.runScope==='selected'){
+    const ids=[...(S.sbSel||[])];
+    if(!ids.length){ box.textContent='没有勾选镜头（在分镜表左侧勾选，或改用「整个项目」）'; return; }
+    let tokens=0, frames=0, count=0;
+    ids.forEach(id=>{ const p=(S.plan&&S.plan.shots&&S.plan.shots[id])||null; if(p){ tokens+=p.tokens||0; frames+=p.frames||0; count+=p.count||0; } });
+    box.innerHTML=`选中 <b>${ids.length}</b> 个镜头 · ${count} 段 · ${frames} 帧 · ${Math.round(tokens/1000)}k tokens · 预计 ${fmtMinutes(tokens)}`;
+  } else if(S.runScope==='all'){
+    const jobs = (S.plan&&S.plan.jobs)||[];
+    const tokens = ((S.plan&&S.plan.index)||[]).reduce((a,r)=>a+(r.tokens||0),0);
+    box.innerHTML = `整个项目 · ${jobs.length} 条任务 · ${Math.round(tokens/1000)}k tokens · 预计 ${fmtMinutes(tokens)}`;
+  } else {
+    const w = document.getElementById('smokeW').value, h = document.getElementById('smokeH').value, l = document.getElementById('smokeL').value;
+    box.innerHTML = `冒烟 · ${esc(w)}×${esc(h)} × ${esc(l)} 帧 · 单条任务 · 约 20–60 秒（含后端启动）`;
+  }
+}
+
+async function startRun(){
+  const btn = document.getElementById('runStartBtn');
+  const err = document.getElementById('runError');
+  err.textContent = '';
+  const batch = document.getElementById('runBatchInput').value.trim();
+  const body = {
+    scope: S.runScope,
+    shots: S.runScope==='selected' ? [...(S.sbSel||[])] : (S.runScope==='shots' && S.currentShot ? [S.currentShot] : []),
+    batch: batch,
+    enhance: document.getElementById('optEnhance').checked,
+    no_start: document.getElementById('optNoStart').checked
+  };
+  if(S.runScope==='smoke'){
+    body.smoke = {
+      prompt: document.getElementById('smokePrompt').value.trim(),
+      width: Number(document.getElementById('smokeW').value),
+      height: Number(document.getElementById('smokeH').value),
+      length: Number(document.getElementById('smokeL').value),
+      steps: 6, seed: 20261128
+    };
+  }
+  btn.disabled = true; btn.textContent = '提交中…';
+  try{
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/runs', {method:'POST', body:JSON.stringify(body)});
+    if(d.queued){
+      closeRunModal();
+      go('queue');
+      alert('已有任务在跑，已加入排队：第 '+d.position+' 位。当前任务结束后会自动开始。');
+      return;
+    }
+    S.run = d.run; S.batch = d.run.batch; closeRunModal(); go('queue'); renderRunCard(); pollRun(d.run.id);
+  }catch(e){
+    err.textContent = e.message;
+  }finally{
+    btn.disabled = false; btn.textContent = '开始出片';
+  }
+}
+
+
+async function loadSubtitleCheck(){
+  const f = (document.getElementById('asmSubFile')||{}).value || '11_Subtitles/subtitles.srt';
+  try{
+    S.subs = await api('/api/projects/'+encodeURIComponent(S.pid)+'/subtitle-check?file='+encodeURIComponent(f));
+    renderSubsCheck();
+  }catch(e){ /* 字幕可缺省 */ }
+}
+
+function renderSubsCheck(){
+  const d=S.subs; if(!d) return;
+  document.getElementById('subsFile').textContent = d.file || '—';
+  const st=document.getElementById('subsState');
+  const errs=(d.issues||[]).filter(x=>x.level==='error').length;
+  const warns=(d.issues||[]).filter(x=>x.level==='warn').length;
+  st.className='pill '+(errs?'r':(warns?'a':'g'));
+  st.innerHTML='<span class="dot"></span>'+(errs?('错误 '+errs):(warns?('提醒 '+warns):'通过'));
+  const body=document.getElementById('subsBody');
+  if(!d.cues){
+    body.innerHTML='<div class="dirty">'+(d.issues&&d.issues[0]?esc(d.issues[0].message):'没有可检查的字幕')+'</div>';
+    return;
+  }
+  const head=`<div class="kv"><span>cue / 成片时长</span><b>${d.cues} 条 · ${fmtClock(d.duration)}</b></div>
+    <div class="kv"><span>字幕跨度</span><b>${d.span?d.span[0].toFixed(2)+'s – '+d.span[1].toFixed(2)+'s':'—'}</b></div>
+    <div class="kv"><span>最快阅读速度</span><b>${d.cps_max!=null?d.cps_max.toFixed(1)+' 字/秒':'—'}</b></div>`;
+  const issues=(d.issues||[]).slice(0,12).map(x=>{
+    const color=x.level==='error'?'var(--red-ink)':(x.level==='warn'?'var(--orange-ink)':'var(--muted)');
+    return `<div class="dirty" style="color:${color};margin-top:0.25rem">${esc(x.message)}</div>`;
+  }).join('') || '<div class="dirty">时间轴、阅读速度、镜头边界均未发现问题。</div>';
+  body.innerHTML = head + issues;
+}
+
+async function cancelAssembly(){
+  if(!S.asmJob || S.asmJob.status!=='running') return;
+  if(!confirm('取消当前装配？已写入的部分文件可能保留。')) return;
+  try{
+    const d=await api('/api/assemblies/'+S.asmJob.id+'/cancel',{method:'POST',body:'{}'});
+    S.asmJob=d.job; renderAsmJob(); pollAssembly(S.asmJob.id);
+  }catch(e){ alert('取消失败：'+e.message); }
+}
+
+async function rerunAssembly(){
+  if(!S.asmJob) return;
+  try{
+    const d=await api('/api/assemblies/'+S.asmJob.id+'/rerun',{method:'POST',body:'{}'});
+    S.asmJob=d.job; renderAsmJob(); pollAssembly(d.job.id);
+  }catch(e){ alert('重跑失败：'+e.message); }
+}
+
+async function cancelRun(){
+  if(!S.run || S.run.status!=='running') return;
+  if(!confirm('取消当前生成？已提交的 ComfyUI 任务可能仍在跑。')) return;
+  try{ const d = await api('/api/runs/'+S.run.id+'/cancel', {method:'POST', body:'{}'}); S.run=d.run; renderRunCard(); }
+  catch(e){ alert('取消失败：'+e.message); }
+}
+
+function renderRunCard(){
+  const card = document.getElementById('runCard');
+  if(!S.run){ card.style.display='none'; return; }
+  card.style.display='block';
+  const r = S.run;
+  document.getElementById('runBatch').textContent = (r.batch||'—') + (r.count!=null?(' · '+r.count+' 条'):'') + ' · ' + (r.scope||'');
+  const st = document.getElementById('runState');
+  const map = {running:'a', done:'g', failed:'r', canceled:'n', interrupted:'n'};
+  const label = {running:'运行中', done:'完成', failed:'失败', canceled:'已取消', interrupted:'已中断'}[r.status] || r.status;
+  st.className = 'pill ' + (map[r.status]||'n');
+  st.innerHTML = r.status==='running' ? '<span class="spin"></span>'+label : '<span class="dot"></span>'+label;
+  const log = document.getElementById('runLog');
+  log.textContent = r.log_tail || '（等待日志…）';
+  log.scrollTop = log.scrollHeight;
+  const btn = document.getElementById('runCancel');
+  btn.disabled = r.status!=='running';
+  btn.style.opacity = r.status==='running' ? 1 : .45;
+}
+
+async function pollRun(id){
+  clearTimeout(S.runTimer);
+  try{
+    const r = await api('/api/runs/'+id);
+    S.run = r; renderRunCard();
+    if(r.status==='running'){
+      S.runTimer = setTimeout(()=>pollRun(id), 2000);
+    } else {
+      await loadQueue(); await loadTakes();
+      S.plan = await api('/api/projects/'+encodeURIComponent(S.pid)+'/plan').catch(()=>S.plan);
+      renderStoryboard();
+    }
+  }catch(e){ S.runTimer = setTimeout(()=>pollRun(id), 3000); }
+}
+
+async function loadRuns(){
+  try{
+    const d = await api('/api/runs?project='+encodeURIComponent(S.pid));
+    const runs = d.runs||[];
+    const active = runs.find(r=>r.status==='running');
+    const latest = active || runs[0] || null;
+    S.run = latest;
+    if(latest && latest.batch && latest.batch !== S.batch){ S.batch = latest.batch; await loadQueue(); }
+    renderRunCard();
+    if(active) pollRun(active.id);
+  }catch(e){}
+}
+
+
+// ---------------------------------------------------------------- P2: review + assembly
+
+function fmtClock(sec){
+  if(sec==null||isNaN(sec)) return '—';
+  const m=Math.floor(sec/60), s=Math.round(sec%60);
+  return m+':'+String(s).padStart(2,'0');
+}
+
+async function markReview(shot, decision, take){
+  let reason='';
+  if(decision==='ng'){
+    reason = prompt('NG 原因（可留空，会写进 notes）') || '';
+  }
+  try{
+    if(!S.sb) S.sb = await api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard');
+    const d = await api('/api/projects/'+encodeURIComponent(S.pid)+'/review', {
+      method:'POST',
+      body: JSON.stringify({shot_id:shot, decision:decision, take:take, reason:reason,
+                            expected_mtime_ns:S.sb.mtime_ns})
+    });
+    S.sb.mtime_ns = d.mtime_ns;
+    await loadStoryboard();
+    renderTakes();
+  }catch(e){ alert('回写失败：'+e.message); }
+}
+
+async function loadAssembly(){
+  await ready;
+  if(!S.pid) return;
+  try{
+    S.asm = await api('/api/projects/'+encodeURIComponent(S.pid)+'/assembly');
+    renderAssembly();
+    loadSubtitleCheck();
+    const jobs = await api('/api/assemblies?project='+encodeURIComponent(S.pid)).catch(()=>null);
+    const latest = jobs && jobs.jobs && jobs.jobs[0];
+    if(latest){
+      S.asmJob = latest;
+      renderAsmJob();
+      if(latest.status==='running') pollAssembly(latest.id);
+    }
+  }catch(e){ showErr('装配计划读取失败：'+e.message); }
+}
+
+function renderAssembly(){
+  const d = S.asm; if(!d) return;
+  document.getElementById('asmFiles').textContent = d.files;
+  document.getElementById('asmShots').textContent = d.shots.length + ' 个镜头';
+  document.getElementById('asmDur').textContent = fmtClock(d.duration);
+  document.getElementById('asmRes').textContent = d.resolutions.length ? d.resolutions.map(r=>r.join('×')).join(' / ') : '—';
+  document.getElementById('asmGapCount').textContent = d.gaps.length;
+  document.getElementById('asmGapNames').textContent = d.gaps.length ? d.gaps.slice(0,4).join('、') : '无缺口';
+  const ready = document.getElementById('asmReady');
+  ready.className = 'chip ' + (d.ready?'':'amber');
+  ready.textContent = d.ready ? '可导出' : (d.gaps.length ? '有缺口' : '分辨率不一致');
+  document.getElementById('asmOrder').textContent = `${d.shots.length} 镜 · ${d.files} 段`;
+  const body = document.getElementById('asmBody');
+  body.innerHTML = d.shots.map(sh=>{
+    const pill = sh.review_status==='approved' ? 'g' : (sh.review_status==='ng'?'r':'n');
+    const label = sh.review_status==='approved'?'已通过':(sh.review_status==='ng'?'NG':(sh.review_status||'待审'));
+    const takes = sh.segments.map(sg=>{
+      if(!sg.take) return `<span class="pill r" style="margin-right:0.3rem">${esc(sg.segment)} 缺</span>`;
+      return `<span class="pill b" style="margin-right:0.3rem" title="${esc(sg.take)}">${esc(sg.segment)} · ${esc(sg.batch)}</span>`;
+    }).join('');
+    return `<tr><td class="mono">${esc(sh.shot_id)}</td>
+      <td><span class="pill ${pill}"><span class="dot"></span>${esc(label)}</span></td>
+      <td class="num">${sh.segments.length}</td><td>${takes}</td>
+      <td class="num">${sh.segments.reduce((a,x)=>a+(x.duration||0),0).toFixed(1)}s</td></tr>`;
+  }).join('');
+  document.getElementById('asmHint').textContent = d.ready
+    ? '缺口与分辨率检查通过，可以导出。'
+    : (d.gaps.length ? '存在缺口：导出会失败，先把缺的镜头出片。' : '多个分辨率混用，请改用“重新编码”。');
+}
+
+function renderAsmJob(){
+  const j=S.asmJob; if(!j) return;
+  const map={running:'a',done:'g',failed:'r',canceled:'n',interrupted:'n'};
+  const label={running:'装配中',done:'完成',failed:'失败',canceled:'已取消',interrupted:'已中断'}[j.status]||j.status;
+  const st=document.getElementById('asmState');
+  st.className='pill '+(map[j.status]||'n');
+  st.innerHTML = j.status==='running' ? '<span class="spin"></span>'+label : '<span class="dot"></span>'+label;
+  document.getElementById('asmLogName').textContent = (j.name||'—');
+  const log=document.getElementById('asmLog'); log.textContent=j.log_tail||'（等待日志…）'; log.scrollTop=log.scrollHeight;
+  const cb=document.getElementById('asmCancel'), rb=document.getElementById('asmRerun');
+  if(cb) cb.style.display = j.status==='running' ? 'inline-flex' : 'none';
+  if(rb) rb.style.display = j.status!=='running' ? 'inline-flex' : 'none';
+  if(j.status==='done' && j.name){
+    const box=document.getElementById('asmResult');
+    box.style.display='block';
+    document.getElementById('asmResultName').textContent = j.name + (j.subtitles?' · 已烧字幕':'');
+    const img=document.getElementById('asmPoster');
+    const wrap=document.getElementById('asmPosterWrap');
+    const v=document.getElementById('asmVideo');
+    if(j.poster){
+      img.src = '/media?project='+encodeURIComponent(S.pid)+'&path='+encodeURIComponent('14_Final/'+j.poster)+'&v='+encodeURIComponent(j.finished||'');
+      wrap.style.display='block'; v.style.display='none';
+    } else {
+      wrap.style.display='none'; v.style.display='block';
+      v.src = '/media?project='+encodeURIComponent(S.pid)+'&path='+encodeURIComponent('14_Final/'+j.name);
+    }
+  }
+}
+
+async function startAssembly(){
+  if(!S.asm || !S.asm.files){ alert('没有可装配的片段'); return; }
+  const name=document.getElementById('asmName').value.trim();
+  const mode=document.getElementById('asmMode').value;
+  const subs=document.getElementById('asmSubs').checked;
+  const subFile=document.getElementById('asmSubFile').value.trim();
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/assemble',{method:'POST',body:JSON.stringify({name:name,mode:mode,subtitles:subs,subtitle_file:subFile})});
+    S.asmJob=d.job; renderAsmJob(); pollAssembly(d.job.id);
+  }catch(e){ alert('导出失败：'+e.message); }
+}
+
+async function pollAssembly(id){
+  clearTimeout(S.asmTimer);
+  try{
+    const j=await api('/api/assemblies/'+id);
+    S.asmJob=j; renderAsmJob();
+    if(j.status==='running'){ S.asmTimer=setTimeout(()=>pollAssembly(id),1500); }
+  }catch(e){ S.asmTimer=setTimeout(()=>pollAssembly(id),3000); }
+}
+
+
+
+// ---------------------------------------------------------------- P3: enhance / batch compare / palette
+
+async function enhancePrompt(){
+  const ta=document.getElementById('editPrompt');
+  const b=document.getElementById('enhanceBtn');
+  if(!ta||!b||!S.editing) return;
+  const old=b.textContent;
+  b.disabled=true; b.textContent='扩写中…';
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/enhance',{
+      method:'POST', body:JSON.stringify({prompt:ta.value})
+    });
+    ta.value=d.prompt;
+    S.editing.draft.visual_action=d.prompt;
+  }catch(e){ alert('扩写失败：'+e.message); }
+  finally{ b.disabled=false; b.textContent=old; }
+}
+
+async function openBatchCompare(){
+  document.getElementById('batchModal').classList.add('on');
+  const body=document.getElementById('batchBody');
+  body.innerHTML='<tr><td colspan="7" class="empty">加载中…</td></tr>';
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/batches');
+    document.getElementById('batchSub').textContent = (d.batches||[]).join(' · ');
+    const rows=[];
+    (d.shots||[]).forEach(sh=>{
+      (sh.segments||[]).forEach(sg=>{
+        sg.takes.forEach(t=>{
+          rows.push(`<tr data-file="${esc(t.file)}" data-label="${esc(sg.segment)} · ${esc(t.batch)}" data-meta="${esc((t.duration!=null?t.duration.toFixed(2)+'s':'')+' · '+t.width+'×'+t.height+' · seed '+t.seed)}">
+            <td class="mono">${esc(sh.shot_id)}</td><td class="mono">${esc(sg.segment)}</td>
+            <td>${esc(t.batch)}</td><td class="mono">${esc(t.seed)}</td>
+            <td class="num">${t.duration!=null?t.duration.toFixed(2)+'s':'—'}</td>
+            <td class="mono">${t.width||'—'}×${t.height||'—'}</td>
+            <td title="${esc(t.file)}">${esc(t.file.split('/').pop())}</td></tr>`);
+        });
+      });
+    });
+    body.innerHTML = rows.join('') || '<tr><td colspan="7" class="empty">没有 take</td></tr>';
+    body.querySelectorAll('tr[data-file]').forEach(tr=>{
+      tr.onclick=()=>{ document.getElementById('batchModal').classList.remove('on'); openModal(tr.dataset.file,tr.dataset.label,tr.dataset.meta); };
+    });
+  }catch(e){ body.innerHTML='<tr><td colspan="7" class="empty">读取失败：'+esc(e.message)+'</td></tr>'; }
+}
+
+// ---------------------------------------------------------------- 素材箱
+
+async function loadClips(){
+  const grid=document.getElementById('clipsGrid');
+  grid.innerHTML='<div class="empty">扫描片段…</div>';
+  try{
+    const [d,rw]=await Promise.all([
+      api('/api/projects/'+encodeURIComponent(S.pid)+'/clips'),
+      api('/api/projects/'+encodeURIComponent(S.pid)+'/rework').catch(()=>null)
+    ]);
+    S.clips=d.clips||[];
+    S.rework=rw;
+    document.getElementById('clipsCount').textContent=S.clips.length+' 条';
+    renderRework(); renderClips();
+  }catch(e){ grid.innerHTML='<div class="empty">读取失败：'+esc(e.message)+'</div>'; }
+}
+
+function stars(n,clip){
+  return [1,2,3,4,5].map(i=>`<span data-score="${i}" data-clip="${esc(clip)}" style="cursor:pointer;font-size:1.1rem;color:${i<=n?'#e8a33d':'#c9c9c9'}">★</span>`).join('');
+}
+
+function renderRework(){
+  const box=document.getElementById('reworkCard'), list=document.getElementById('reworkList');
+  const rows=((S.rework&&S.rework.clips)||[]);
+  document.getElementById('reworkCount').textContent=rows.length?rows.length+' 条待返工':'无';
+  if(!rows.length){ box.style.display='none'; return; }
+  box.style.display='';
+  list.innerHTML=rows.map(c=>`
+    <div style="display:flex;gap:0.6rem;align-items:center;padding:0.35rem 0;border-top:1px dashed rgba(0,0,0,.08)">
+      <img src="${c.head||''}" style="width:80px;height:45px;object-fit:cover;border-radius:0.3rem;background:#111" alt="">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600">${esc(c.segment)} · ${esc(c.batch)}</div>
+        <div class="sub" style="font-size:0.78rem">${'★'.repeat(c.score||0)}${'☆'.repeat(5-(c.score||0))} · ${esc((c.tags||[]).join(','))||'无标签'} · seed ${c.seed==null?'—':c.seed}</div>
+      </div>
+      <button class="btn sm" data-rerun="${esc(c.clip)}" data-shot="${esc(c.shot)}">重跑换 seed</button>
+      <button class="btn sm" data-dismiss="${esc(c.clip)}">忽略</button>
+    </div>`).join('');
+  list.querySelectorAll('[data-rerun]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('用新 seed 重跑 '+b.dataset.shot+'？\n会按当前分镜重新提交该镜头的全部分段。')) return;
+    b.disabled=true; b.textContent='提交中…';
+    try{
+      const r=await api('/api/projects/'+encodeURIComponent(S.pid)+'/rework/rerun',{method:'POST',
+        body:JSON.stringify({clip:b.dataset.rerun,shot:b.dataset.shot})});
+      b.textContent = r.queued ? ('排队第 '+r.position+' 位') : '已提交';
+      setTimeout(()=>{ b.disabled=false; b.textContent='重跑换 seed'; },2500);
+    }catch(e){ b.disabled=false; b.textContent='重跑换 seed'; showErr('重跑失败：'+e.message); }
+  });
+  list.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=async()=>{
+    try{
+      await api('/api/projects/'+encodeURIComponent(S.pid)+'/rework/dismiss',{method:'POST',
+        body:JSON.stringify({clip:b.dataset.dismiss,reason:'ui'})});
+      loadClips();
+    }catch(e){ showErr('忽略失败：'+e.message); }
+  });
+}
+
+function renderClips(){
+  const grid=document.getElementById('clipsGrid');
+  const list=(S.clips||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)||a.segment.localeCompare(b.segment));
+  if(!list.length){ grid.innerHTML='<div class="empty">还没有片段</div>'; return; }
+  grid.innerHTML=list.map(c=>`
+    <div class="card" style="padding:0.6rem">
+      <div style="position:relative">
+        <img src="${c.head||''}" style="width:100%;border-radius:0.5rem;display:block;background:#111" alt="">
+        <span class="chip" style="position:absolute;left:0.4rem;top:0.4rem">${esc(c.segment)}</span>
+        <span class="chip" style="position:absolute;right:0.4rem;top:0.4rem">${c.duration?c.duration.toFixed(2)+'s':'—'}</span>
+      </div>
+      <div style="margin-top:0.45rem;font-weight:600">${esc(c.shot)} · ${esc(c.batch)}</div>
+      <div class="sub" style="font-size:0.78rem">${c.width||'?'}×${c.height||'?'} · seed ${c.seed==null?'—':c.seed}</div>
+      <div style="margin:0.3rem 0" data-stars="${esc(c.clip)}">${stars(c.score||0,c.clip)}</div>
+      <input class="inp" data-tags="${esc(c.clip)}" value="${esc((c.tags||[]).join(','))}" placeholder="标签,逗号分隔" style="width:100%;font-size:0.78rem">
+      <div style="display:flex;gap:0.35rem;margin-top:0.45rem">
+        <button class="btn sm" data-play="${esc(c.clip)}">播放</button>
+        <button class="btn sm" data-bind="${esc(c.clip)}" data-shot="${esc(c.shot)}">尾帧接力</button>
+      </div>
+    </div>`).join('');
+
+  grid.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
+    const c=list.find(x=>x.clip===b.dataset.play);
+    openModal(c.clip, c.segment, (c.width||'')+'×'+(c.height||'')+' · '+fmtDur(c.duration));
+  });
+  grid.querySelectorAll('[data-score]').forEach(b=>b.onclick=async()=>{
+    try{ await api('/api/projects/'+encodeURIComponent(S.pid)+'/clips/meta',{method:'POST',
+      body:JSON.stringify({clip:b.dataset.clip,score:+b.dataset.score})});
+      loadClips();
+    }catch(e){ showErr('评分保存失败：'+e.message); }
+  });
+  grid.querySelectorAll('[data-tags]').forEach(inp=>inp.onblur=async()=>{
+    try{ await api('/api/projects/'+encodeURIComponent(S.pid)+'/clips/meta',{method:'POST',
+      body:JSON.stringify({clip:inp.dataset.tags,tags:inp.value})});
+      const c=list.find(x=>x.clip===inp.dataset.tags); if(c) c.tags=inp.value.split(/[,，]/).filter(Boolean);
+    }catch(e){ showErr('标签保存失败：'+e.message); }
+  });
+  grid.querySelectorAll('[data-bind]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('把这条片段的尾帧绑定为 '+b.dataset.shot+' 的首帧？\n会写入 06_First_Frames 并改分镜。')) return;
+    b.disabled=true; b.textContent='提取中…';
+    try{
+      const r=await api('/api/projects/'+encodeURIComponent(S.pid)+'/clips/bind',{method:'POST',
+        body:JSON.stringify({clip:b.dataset.bind,shot_id:b.dataset.shot})});
+      b.textContent='已绑定';
+      setTimeout(()=>{ b.disabled=false; b.textContent='尾帧接力'; },1800);
+      if(r.frame) console.log('bound', r.frame);
+    }catch(e){ b.disabled=false; b.textContent='尾帧接力'; showErr('接力失败：'+e.message); }
+  });
+}
+
+const PAL={items:[],idx:0};
+
+function paletteCommands(){
+  const cmds=[];
+  [['dashboard','总览'],['storyboard','分镜'],['queue','出片'],['review','审片'],['clips','素材箱'],['assembly','装配'],['settings','设置']]
+    .forEach(([k,n])=>cmds.push({label:'跳转到 '+n,hint:k,run:()=>go(k)}));
+  cmds.push({label:'刷新当前数据',hint:'R',run:()=>loadAll()});
+  if(S.currentShot) cmds.push({label:'出片当前镜头 '+S.currentShot,hint:'run',run:()=>{ go('storyboard'); openRunModal('shots'); }});
+  cmds.push({label:'批次对比',hint:'P3',run:()=>{ go('review'); openBatchCompare(); }});
+  cmds.push({label:'打开装配导出',hint:'P2',run:()=>go('assembly')});
+  ((S.sb&&S.sb.rows)||[]).forEach(r=>{
+    cmds.push({label:'镜头 '+r.shot_id+' · '+(r.visual_action||'').slice(0,36),hint:'分镜',
+      run:()=>{ go('storyboard'); S.currentShot=r.shot_id; renderStoryboard(); renderInspector(); }});
+  });
+  return cmds;
+}
+
+function openPalette(){
+  PAL.items=paletteCommands(); PAL.idx=0;
+  document.getElementById('palette').classList.add('on');
+  const inp=document.getElementById('palInput');
+  inp.value=''; setTimeout(()=>inp.focus(),20);
+  renderPalette('');
+}
+
+function closePalette(){ document.getElementById('palette').classList.remove('on'); }
+
+function renderPalette(q){
+  const list=document.getElementById('palList');
+  PAL.items = paletteCommands().filter(x=>!q || x.label.toLowerCase().indexOf(q.toLowerCase())>=0);
+  if(PAL.idx>=PAL.items.length) PAL.idx=0;
+  list.innerHTML = PAL.items.slice(0,12).map((x,i)=>
+    `<div class="item ${i===PAL.idx?'sel':''}" data-i="${i}"><span>${esc(x.label)}</span><span class="k">${esc(x.hint||'')}</span></div>`
+  ).join('') || '<div class="item">没有匹配项</div>';
+  list.querySelectorAll('.item[data-i]').forEach(el=>{
+    el.onmouseenter=()=>{ PAL.idx=Number(el.dataset.i); renderPalette(document.getElementById('palInput').value); };
+    el.onclick=()=>runPaletteItem(Number(el.dataset.i));
+  });
+}
+
+function runPaletteItem(i){
+  const item=PAL.items[i]; if(!item) return;
+  closePalette();
+  try{ item.run(); }catch(e){ alert('执行失败：'+e.message); }
+}
+
+document.addEventListener('keydown',e=>{
+  const pal=document.getElementById('palette');
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault();
+    if(pal.classList.contains('on')) closePalette(); else openPalette();
+    return;
+  }
+  if(!pal.classList.contains('on')) return;
+  if(e.key==='Escape'){ e.preventDefault(); closePalette(); }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); PAL.idx=Math.min(PAL.idx+1,Math.min(11,PAL.items.length-1)); renderPalette(document.getElementById('palInput').value); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); PAL.idx=Math.max(0,PAL.idx-1); renderPalette(document.getElementById('palInput').value); }
+  else if(e.key==='Enter'){ e.preventDefault(); runPaletteItem(PAL.idx); }
+});
+
+
+
+// ---------------------------------------------------------------- assets
+
+async function loadAssets(refresh){
+  await ready;
+  if(!S.pid) return;
+  try{
+    S.assets = await api('/api/projects/'+encodeURIComponent(S.pid)+'/assets'+(refresh?'?refresh=1':''));
+    renderAssets();
+  }catch(e){ showErr('资产库读取失败：'+e.message); }
+}
+
+function renderAssets(){
+  const d=S.assets; if(!d) return;
+  const counts=d.counts||{};
+  document.getElementById('assetChars').textContent = (d.groups||[]).filter(g=>g.kind==='character').length;
+  document.getElementById('assetScenes').textContent = (d.groups||[]).filter(g=>g.kind==='scene').length;
+  document.getElementById('assetTotal').textContent = (d.assets||[]).length;
+  document.getElementById('assetIndex').textContent = '已建';
+  const box=document.getElementById('assetGroups');
+  if(!(d.groups||[]).length){
+    box.innerHTML='<div class="card"><div class="empty">还没有资产。上传人物三视图/表情或场景图，或先重建索引。</div></div>';
+    return;
+  }
+  const renderGroup=(g)=>{
+    const thumbs=g.assets.map(a=>`<div class="asset-thumb" data-id="${esc(a.asset_id)}">
+      <img src="/media?project=${encodeURIComponent(S.pid)}&path=${encodeURIComponent(a.path)}" loading="lazy" alt="${esc(a.asset_id)}" data-view="/media?project=${encodeURIComponent(S.pid)}&path=${encodeURIComponent(a.path)}" data-title="${esc(a.asset_id)}" data-meta="${a.width||'?'}×${a.height||'?'}">
+      <button class="thumb-del" data-del-asset="${esc(a.asset_id)}" title="删除">×</button>
+      <div class="cap"><span>${esc(a.variant)}</span><span>${a.width||'?'}×${a.height||'?'}</span></div></div>`).join('');
+    return `<div class="asset-group">
+      <div class="head"><span class="id">${esc(g.owner_id)}</span>
+        <span class="mini" style="color:var(--faint);font-size:0.65rem">${g.kind==='character'?'角色':'场景'} · ${g.assets.length} 张</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn sm" data-del-owner="${esc(g.owner_id)}" style="color:var(--red-ink)">删除组</button>
+        <button class="btn sm" data-upload="${esc(g.kind)}|${esc(g.owner_id)}">上传变体</button>
+      </div>
+      <div class="asset-thumbs">${thumbs}</div></div>`;
+  };
+  const chars=(d.groups||[]).filter(g=>g.kind==='character').map(renderGroup).join('');
+  const scenes=(d.groups||[]).filter(g=>g.kind==='scene').map(renderGroup).join('');
+  box.innerHTML = (chars?`<div class="card" style="padding:14px"><div class="card-h" style="border:0;padding:0 0 0.6rem">角色</div>${chars}</div>`:'')
+    + (scenes?`<div class="card" style="padding:14px;margin-top:14px"><div class="card-h" style="border:0;padding:0 0 0.6rem">场景</div>${scenes}</div>`:'');
+  box.querySelectorAll('[data-upload]').forEach(b=>b.onclick=()=>{
+    const [kind,owner]=b.dataset.upload.split('|');
+    openAssetModal(kind,owner);
+  });
+}
+
+function openAssetModal(kind, owner){
+  document.getElementById('assetModal').classList.add('on');
+  document.getElementById('assetError').textContent='';
+  document.getElementById('assetKind').value = kind||'character';
+  document.getElementById('assetOwner').value = owner||'';
+  document.getElementById('assetVariant').value='';
+  document.getElementById('assetFile').value='';
+  document.getElementById('assetOverwrite').checked=false;
+}
+
+async function submitAsset(){
+  const file=document.getElementById('assetFile').files[0];
+  const err=document.getElementById('assetError');
+  err.textContent='';
+  if(!file){ err.textContent='先选择图片'; return; }
+  const b64=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
+  const body={kind:document.getElementById('assetKind').value,
+    owner_id:document.getElementById('assetOwner').value.trim(),
+    variant:document.getElementById('assetVariant').value.trim()||file.name.replace(/\.[^.]+$/,''),
+    filename:file.name, data:b64,
+    overwrite:document.getElementById('assetOverwrite').checked};
+  const btn=document.getElementById('assetSubmit'); btn.disabled=true; btn.textContent='上传中…';
+  try{
+    await api('/api/projects/'+encodeURIComponent(S.pid)+'/assets/upload',{method:'POST',body:JSON.stringify(body)});
+    document.getElementById('assetModal').classList.remove('on');
+    await loadAssets(true);
+  }catch(e){ err.textContent=e.message; }
+  finally{ btn.disabled=false; btn.textContent='上传'; }
+}
+
+function openBindModal(){
+  const r=((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  if(!r) return;
+  document.getElementById('bindShot').textContent = r.shot_id;
+  const current=(r.refs||'').split(';').filter(Boolean);
+  const list=document.getElementById('bindList');
+  const groups=(S.assets&&S.assets.groups)||[];
+  if(!groups.length){ list.innerHTML='<div class="empty">资产库为空，先去「资产」上传</div>'; }
+  else {
+    list.innerHTML = groups.map(g=>`<div style="margin-bottom:0.6rem"><div class="dirty" style="margin-bottom:0.3rem">${esc(g.owner_id)}</div>`+
+      g.assets.map(a=>`<div class="bind-item"><input type="checkbox" class="bind-cb" value="${esc(a.asset_id)}" ${current.includes(a.asset_id)?'checked':''} style="width:auto">
+        <img src="/media?project=${encodeURIComponent(S.pid)}&path=${encodeURIComponent(a.path)}" alt="">
+        <span>${esc(a.asset_id)}</span>
+        <select class="bind-role" data-asset="${esc(a.asset_id)}" style="width:6.8rem;margin-left:auto" onclick="event.stopPropagation()">
+          <option value="subject">主体/外观</option>
+          <option value="scene">场景</option>
+          <option value="prop">道具</option>
+          <option value="start_frame">起始帧</option>
+          <option value="end_frame">结束帧</option>
+          <option value="composition">构图</option>
+        </select>
+        <span style="color:var(--faint);font-size:0.62rem">${a.width||'?'}×${a.height||'?'}</span></div>`).join('')+'</div>').join('');
+    let roles={};
+    try{ roles=JSON.parse(r.reference_roles||'{}'); }catch(e){ roles={}; }
+    const kindMap={};
+    groups.forEach(g=>g.assets.forEach(a=>kindMap[a.asset_id]=g.kind));
+    document.querySelectorAll('#bindList .bind-role').forEach(sel=>{
+      const def=(current.includes(sel.dataset.asset)&&roles[sel.dataset.asset])?roles[sel.dataset.asset]:(kindMap[sel.dataset.asset]==='scene'?'scene':'subject');
+      sel.value=def;
+    });
+    document.querySelectorAll('#bindList .bind-cb').forEach(cb=>{
+      cb.onchange=()=>{
+        const sel=document.querySelector('#bindList .bind-role[data-asset="'+CSS.escape(cb.value)+'"]');
+        if(sel && !roles[cb.value]) sel.value='subject';
+      };
+    });
+  }
+  document.getElementById('bindModal').classList.add('on');
+}
+
+async function saveBind(){
+  const ids=[...document.querySelectorAll('#bindList .bind-cb:checked')].map(x=>x.value);
+  const roles={};
+  document.querySelectorAll('#bindList .bind-cb:checked').forEach(cb=>{
+    const sel=document.querySelector('#bindList .bind-role[data-asset="'+CSS.escape(cb.value)+'"]');
+    roles[cb.value]=sel?sel.value:'subject';
+  });
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/assets/bind',{method:'POST',body:JSON.stringify({
+      shot_id:S.currentShot, asset_ids:ids, roles:roles, expected_mtime_ns:S.sb.mtime_ns
+    })});
+    S.sb.mtime_ns=d.mtime_ns;
+    document.getElementById('bindModal').classList.remove('on');
+    await loadStoryboard();
+    renderInspector();
+  }catch(e){ alert('绑定失败：'+e.message); }
+}
+
+
+
+// ---------------------------------------------------------------- import storyboard
+
+function openImportModal(){
+  document.getElementById('importModal').classList.add('on');
+  document.getElementById('importError').textContent='';
+  document.getElementById('importPreview').innerHTML='';
+}
+
+function importPayload(){
+  const txt=document.getElementById('importJson').value.trim();
+  if(!txt) throw new Error('先粘贴 JSON 或选择文件');
+  try{ return JSON.parse(txt); }catch(e){ throw new Error('JSON 解析失败: '+e.message); }
+}
+
+async function previewImport(){
+  const err=document.getElementById('importError'); err.textContent='';
+  try{
+    const data=importPayload();
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/import/preview',{method:'POST',body:JSON.stringify({data:data,mode:document.getElementById('importMode').value})});
+    const st=d.stats||{};
+    const issues=(d.issues||[]).map(x=>`<div class="dirty" style="color:${x.level==='error'?'var(--red-ink)':(x.level==='warn'?'var(--orange-ink)':'var(--muted)')}">${esc(x.message)}</div>`).join('')||'<div class="dirty" style="color:var(--green-ink)">没有发现问题</div>';
+    const rows=(d.shots||[]).slice(0,8).map(s=>`<tr><td class="mono">${esc(s.shot_id)}</td><td class="num">${esc(s.duration_sec)}s</td><td>${esc((s.visual_action||'').slice(0,40))}</td><td class="mono">${esc((s.reference_asset_ids||'').slice(0,30))}</td></tr>`).join('');
+    document.getElementById('importPreview').innerHTML=
+      `<div class="dirty" style="margin-bottom:4px">共 ${st.total||0} 条 · 新增 ${st.new||0} · 更新 ${st.existing||0} · 错误 ${st.errors||0} · 提醒 ${st.warnings||0}</div>`+
+      (issues?('<div style="margin-bottom:6px">'+issues+'</div>'):'')+
+      ((d.available||[]).length?('<div class="dirty" style="margin-bottom:6px;color:var(--faint)">可用资产：'+esc((d.available||[]).slice(0,18).join(' · '))+'</div>'):'')+
+      (rows?`<table><thead><tr><th>镜头</th><th>时长</th><th>动作</th><th>参考</th></tr></thead><tbody>${rows}</tbody></table>`:'');
+  }catch(e){ err.textContent=e.message; }
+}
+
+async function doImport(){
+  const err=document.getElementById('importError'); err.textContent='';
+  if(document.getElementById('importMode').value==='replace' && !confirm('整体替换会删除现有分镜，确定？')) return;
+  try{
+    const data=importPayload();
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/import/storyboard',{method:'POST',body:JSON.stringify({
+      data:data, mode:document.getElementById('importMode').value, expected_mtime_ns:S.sb.mtime_ns
+    })});
+    document.getElementById('importModal').classList.remove('on');
+    await loadStoryboard(); loadPlan(); loadDashboard();
+    alert('导入完成：新增 '+d.added+' · 更新 '+d.updated+' · 跳过 '+d.skipped);
+  }catch(e){ err.textContent=e.message; }
+}
+
+function importSample(){
+  document.getElementById('importJson').value=JSON.stringify({shots:[
+    {shot_id:'SH003',duration_sec:2.0,visual_action:'rain-slicked Tokyo street at night, neon reflections, slow push-in',characters:['CHAR_001'],location:'LOC_001',shot_size:'wide',camera_move:'slow push-in',sound_cue:'rain and distant traffic'},
+    {shot_id:'SH004',duration_sec:1.5,visual_action:'close-up of the same character turning toward the light',characters:['CHAR_001'],location:'LOC_001',shot_size:'close-up',camera_move:'static',sound_cue:'soft rain'}
+  ]},null,2);
+}
+
+
+
+// ---------------------------------------------------------------- new project wizard
+
+const NP_RES={
+  '480p': {'16:9':[854,480],'9:16':[480,854],'1:1':[480,480],'4:3':[640,480],'3:4':[480,640]},
+  '720p': {'16:9':[1280,720],'9:16':[720,1280],'1:1':[720,720],'4:3':[960,720],'3:4':[720,960]},
+};
+const NP_MP={'1k':1.0,'2k':4.0,'4k':8.3};
+function npComputeDims(){
+  const a=document.getElementById('npAspect').value;
+  const q=document.getElementById('npQuality').value;
+  let w,h;
+  if(NP_RES[q]){
+    [w,h]=NP_RES[q][a];
+  }else{
+    const aspects={'1:1':1,'16:9':16/9,'9:16':9/16,'4:3':4/3,'3:4':3/4};
+    const ratio=aspects[a], mp=NP_MP[q];
+    w=Math.floor((Math.sqrt(mp*1e6*ratio)+8)/16)*16;
+    h=Math.floor((Math.sqrt(mp*1e6/ratio)+8)/16)*16;
+  }
+  const el=document.getElementById('npDims');
+  if(el) el.textContent=w+' × '+h+' px';
+  return {w:w,h:h};
+}
+
+
+const NP={proj:null, assets:[], step:1};
+
+function npSetStep(n){
+  NP.step=n;
+  for(const i of [1,2,3]) document.getElementById('npStep'+i).style.display = i===n?'block':'none';
+  document.getElementById('npStepLabel').textContent='第 '+n+' / 3 步';
+  document.getElementById('npBack').style.display = n>1?'inline-flex':'none';
+  document.getElementById('npNext').style.display = n<3?'inline-flex':'none';
+  document.getElementById('npFinish').style.display = n===3?'inline-flex':'none';
+  document.getElementById('npNext').textContent = n===1?'创建项目并继续':'下一步';
+}
+
+function openNewProject(){
+  NP.proj=null; NP.assets=[];
+  document.getElementById('npName').value='';
+  document.getElementById('npId').value='';
+  document.getElementById('npFiles').value='';
+  document.getElementById('npStoryboard').value='';
+  document.getElementById('npPreview').innerHTML='';
+  document.getElementById('npError').textContent='';
+  document.getElementById('npTable').innerHTML='<tr><td colspan="6" class="empty">还没有图片</td></tr>';
+  document.getElementById('npUploadState').textContent='选择多张图后自动上传，下面表格确认每张图的归属。';
+  npSetStep(1);
+  npComputeDims();
+  document.getElementById('newProjModal').classList.add('on');
+  npQwenStatus();
+}
+
+async function npCreate(){
+  const name=document.getElementById('npName').value.trim();
+  if(!name){ document.getElementById('npError').textContent='先填项目名称'; return false; }
+  const body={name:name,
+    project_id:document.getElementById('npId').value.trim(),
+    width:npComputeDims().w,
+    height:npComputeDims().h,
+    fps:Number(document.getElementById('npFps').value||24),
+    template:document.getElementById('npTemplate').value,
+    material_mode:document.getElementById('npMaterialMode').value};
+  const btn=document.getElementById('npNext'); btn.disabled=true;
+  try{
+    const d=await api('/api/projects',{method:'POST',body:JSON.stringify(body)});
+    NP.proj=d.project;
+    return true;
+  }catch(e){ document.getElementById('npError').textContent=e.message; return false; }
+  finally{ btn.disabled=false; }
+}
+
+function npRenderTable(){
+  const body=document.getElementById('npTable');
+  if(!NP.assets.length){ body.innerHTML='<tr><td colspan="6" class="empty">还没有图片</td></tr>'; return; }
+  body.innerHTML=NP.assets.map((a,i)=>`<tr>
+    <td><img src="/media?project=${encodeURIComponent(NP.proj.id)}&path=${encodeURIComponent(a.inbox)}" data-view="/media?project=${encodeURIComponent(NP.proj.id)}&path=${encodeURIComponent(a.inbox)}" data-title="${esc(a.filename)}" style="width:4.2rem;height:3rem;object-fit:cover;border-radius:5px"></td>
+    <td class="mono" style="font-size:0.62rem" title="${esc(a.filename)}">${esc(a.filename.slice(0,22))}</td>
+    <td><select data-np="kind" data-i="${i}"><option value="character" ${a.kind==='character'?'selected':''}>角色</option><option value="scene" ${a.kind==='scene'?'selected':''}>场景</option></select></td>
+    <td><input data-np="owner_id" data-i="${i}" value="${esc(a.owner_id)}" style="width:6.5rem;font-size:0.68rem"></td>
+    <td><input data-np="variant" data-i="${i}" value="${esc(a.variant)}" style="width:6rem;font-size:0.68rem"></td>
+    <td title="${esc(a.summary||'')}"><span class="pill ${a.confidence==='vision'||a.confidence==='high'?'g':(a.confidence==='medium'?'a':'n')}"><span class="dot"></span>${a.confidence==='vision'?'视觉':(a.confidence==='high'?'高':(a.confidence==='medium'?'中':'待确认'))}</span></td>
+  </tr>`).join('');
+  body.querySelectorAll('[data-np]').forEach(el=>{
+    el.onchange=()=>{ NP.assets[Number(el.dataset.i)][el.dataset.np]=el.value; };
+  });
+}
+
+function npReadFile(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
+}
+
+async function npUploadFiles(files){
+  if(!NP.proj){ document.getElementById('npError').textContent='项目还没创建'; return; }
+  const st=document.getElementById('npUploadState');
+  for(let i=0;i<files.length;i++){
+    st.textContent='上传中 '+(i+1)+' / '+files.length+' …';
+    try{
+      const data=await npReadFile(files[i]);
+      const d=await api('/api/projects/'+encodeURIComponent(NP.proj.id)+'/assets/inbox',{method:'POST',body:JSON.stringify({filename:files[i].name,data:data})});
+      NP.assets.push(Object.assign({inbox:d.inbox,filename:files[i].name},d.suggestion));
+      npRenderTable();
+      if(NPQ.state==='running') await npRecognize(NP.assets.length-1);
+    }catch(e){ document.getElementById('npError').textContent=files[i].name+'：'+e.message; }
+  }
+  st.textContent='已上传 '+NP.assets.length+' 张，确认 ID/变体后继续。';
+}
+
+async function npCommitAssets(){
+  if(!NP.assets.length) return [];
+  const items=NP.assets.map(a=>({inbox:a.inbox,kind:a.kind,owner_id:a.owner_id,variant:a.variant,overwrite:true}));
+  const d=await api('/api/projects/'+encodeURIComponent(NP.proj.id)+'/assets/commit',{method:'POST',body:JSON.stringify({items:items})});
+  return d.errors||[];
+}
+
+async function npPreviewStoryboard(){
+  const txt=document.getElementById('npStoryboard').value.trim();
+  if(!txt){ document.getElementById('npPreview').innerHTML='<div class="dirty">先粘贴或选择分镜 JSON</div>'; return null; }
+  try{
+    const data=JSON.parse(txt);
+    const d=await api('/api/projects/'+encodeURIComponent(NP.proj.id)+'/import/preview',{method:'POST',body:JSON.stringify({data:data,mode:'merge'})});
+    const st=d.stats||{};
+    const issues=(d.issues||[]).slice(0,8).map(x=>`<div class="dirty" style="color:${x.level==='error'?'var(--red-ink)':(x.level==='warn'?'var(--orange-ink)':'var(--muted)')}">${esc(x.message)}</div>`).join('');
+    document.getElementById('npPreview').innerHTML=`<div class="dirty">共 ${st.total||0} 条 · 错误 ${st.errors||0} · 提醒 ${st.warnings||0}</div>${issues}`;
+    return data;
+  }catch(e){ document.getElementById('npPreview').innerHTML='<div class="dirty" style="color:var(--red-ink)">'+esc(e.message)+'</div>'; return null; }
+}
+
+async function npFinish(){
+  const err=document.getElementById('npError'); err.textContent='';
+  const btn=document.getElementById('npFinish'); btn.disabled=true;
+  try{
+    const errs=await npCommitAssets();
+    if(errs.length) throw new Error('资产入库失败：'+errs.map(x=>x.error).join('；'));
+    const txt=document.getElementById('npStoryboard').value.trim();
+    if(txt){
+      const data=JSON.parse(txt);
+      const sb=await api('/api/projects/'+encodeURIComponent(NP.proj.id)+'/storyboard');
+      await api('/api/projects/'+encodeURIComponent(NP.proj.id)+'/import/storyboard',{method:'POST',body:JSON.stringify({data:data,mode:'merge',expected_mtime_ns:sb.mtime_ns})});
+    }
+    document.getElementById('newProjModal').classList.remove('on');
+    await refreshProjects(NP.proj.id);
+    alert('项目已创建：'+NP.proj.name);
+  }catch(e){ err.textContent=e.message; }
+  finally{ btn.disabled=false; }
+}
+
+async function refreshProjects(pid){
+  const d=await api('/api/projects');
+  S.projects=d.projects||[];
+  const sel=document.getElementById('projectSel');
+  sel.innerHTML=S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  if(pid){ S.pid=pid; sel.value=pid; localStorage.setItem('h3wb.project',pid); }
+  await loadAll();
+}
+
+
+
+// ---------------------------------------------------------------- qwen vl control
+
+const NPQ={state:'stopped', timer:null};
+
+function npQwenRender(d){
+  NPQ.state=d.state;
+  const chip=document.getElementById('npQwenChip');
+  const map={stopped:['n','未启动'],starting:['a','启动中…'],running:['g','运行中'],stopping:['a','停止中…'],error:['r','出错']};
+  const [cls,txt]=map[d.state]||['n',d.state];
+  chip.className='pill '+cls; chip.innerHTML='<span class="dot"></span>'+txt;
+  document.getElementById('npQwenStart').disabled = d.running||d.state==='starting';
+  document.getElementById('npQwenStop').disabled = !d.running;
+  document.getElementById('npQwenRecognize').disabled = !d.running;
+  if(d.state==='running'){
+    document.getElementById('npQwenHint').textContent='已启动'+(d.model?'（'+d.model+'）':'')+'：新上传的图会自动识别；用完记得停止。';
+  }else if(d.state==='error'){
+    document.getElementById('npQwenHint').textContent='启动失败：'+(d.error||'看日志');
+  }else{
+    document.getElementById('npQwenHint').textContent='只在识别时启动；识别完点「停止」，避免和 H3 抢内存。未启动时回退文件名规则。';
+  }
+}
+
+async function npQwenStatus(){
+  try{ npQwenRender(await api('/api/qwen/status')); }catch(e){}
+}
+
+async function npQwenStart(){
+  try{
+    npQwenRender(await api('/api/qwen/start',{method:'POST',body:'{}'}));
+    if(NPQ.timer) clearInterval(NPQ.timer);
+    NPQ.timer=setInterval(async()=>{
+      await npQwenStatus();
+      if(NPQ.state==='running'||NPQ.state==='error'||NPQ.state==='stopped'){ clearInterval(NPQ.timer); NPQ.timer=null; }
+    },1000);
+  }catch(e){ document.getElementById('npQwenHint').textContent='启动失败：'+e.message; }
+}
+
+async function npQwenStop(){
+  try{
+    npQwenRender(await api('/api/qwen/stop',{method:'POST',body:'{}'}));
+    if(NPQ.timer) clearInterval(NPQ.timer);
+    NPQ.timer=setInterval(async()=>{ await npQwenStatus(); if(NPQ.state==='stopped'){ clearInterval(NPQ.timer); NPQ.timer=null; } },800);
+  }catch(e){ document.getElementById('npQwenHint').textContent='停止失败：'+e.message; }
+}
+
+async function npRecognize(idx){
+  const a=NP.assets[idx]; if(!a) return;
+  const st=document.getElementById('npUploadState');
+  st.textContent='Qwen 识别中：'+a.filename+' …';
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(NP.proj.id)+'/assets/recognize',{method:'POST',body:JSON.stringify({inbox:a.inbox,filename:a.filename})});
+    Object.assign(a,d.suggestion);
+    npRenderTable();
+    st.textContent='识别完成：'+(d.suggestion.summary||a.filename);
+  }catch(e){ st.textContent='识别失败（保留文件名结果）：'+e.message; }
+}
+
+async function npRecognizeAll(){
+  for(let i=0;i<NP.assets.length;i++) await npRecognize(i);
+  document.getElementById('npUploadState').textContent='已识别 '+NP.assets.length+' 张，确认后继续。';
+}
+
+
+
+// ---------------------------------------------------------------- images (Z-Image)
+
+function imgToggleNew(){
+  const isNew=document.getElementById('imgProject').value==='__new__';
+  document.getElementById('imgNewName').style.display=isNew?'inline-block':'none';
+  document.getElementById('imgNewId').style.display=isNew?'inline-block':'none';
+}
+
+function renderImageProjects(){
+  const sel=document.getElementById('imgProject');
+  const opts=(S.projects||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  sel.innerHTML=opts+'<option value="__new__">＋ 新建项目</option>';
+  sel.value=(S.projects||[]).some(p=>p.id===S.pid)?S.pid:((S.projects||[])[0]||{}).id||'__new__';
+  sel.onchange=imgToggleNew;
+  imgToggleNew();
+}
+
+function imgFillExample(){
+  document.getElementById('imgTasks').value=
+`CHAR_001 | character | character reference sheet, the same young lighthouse keeper woman in three views: front, side, back, full body, neutral pose, consistent face and dark blue coat, leather boots, soft studio light, light gray background, cinematic realism
+LOC_001 | scene | empty rocky coastline at dawn, lighthouse on the cliff, cold blue light with warm horizon glow, waves and sea spray, cinematic wide shot, no people`;
+}
+
+
+function imgUpdateDims(){
+  const aspects={'1:1':1,'16:9':16/9,'9:16':9/16,'4:3':4/3,'3:4':3/4};
+  const mps={'1k':1.0,'2k':4.0,'4k':8.3};
+  const a=document.getElementById('imgAspect').value;
+  const q=document.getElementById('imgQuality').value;
+  const ratio=aspects[a], mp=mps[q];
+  const w=Math.floor((Math.sqrt(mp*1e6*ratio)+8)/16)*16;
+  const h=Math.floor((Math.sqrt(mp*1e6/ratio)+8)/16)*16;
+  const el=document.getElementById('imgDims');
+  if(el) el.textContent=w+' × '+h+' px';
+  return {w:w,h:h,aspect:a,quality:q};
+}
+
+const IMG_ID_RE=/^[A-Za-z][A-Za-z0-9_-]{0,31}$/;
+
+function parseImgTasks(){
+  const defKind=document.getElementById('imgKind').value;
+  const lines=document.getElementById('imgTasks').value.split('\n');
+  const out=[]; let n=0;
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line||line.startsWith('#')) continue;
+    const parts=line.split('|').map(x=>x.trim()).filter((x,i)=>i<2||x!=='');
+    let id,kind,prompt;
+    if(parts.length>=3){ id=parts[0]; kind=parts[1]; prompt=parts.slice(2).join(' | '); }
+    else if(parts.length===2){ id=parts[0]; kind=defKind; prompt=parts[1]; }
+    else { kind=defKind; prompt=parts[0]; n++; id=(kind==='scene'?'LOC_':'CHAR_')+String(n).padStart(3,'0'); }
+    if(!IMG_ID_RE.test(id)) throw new Error('ID 不合法：'+id);
+    if(kind!=='character'&&kind!=='scene') throw new Error('类型必须是 character / scene：'+line);
+    out.push({id:id,kind:kind,prompt:prompt});
+  }
+  if(!out.length) throw new Error('没有任务');
+  return out;
+}
+
+function imgRow(i,t,status,detail,thumb){
+  const tr=document.createElement('tr');
+  tr.id='imgrow-'+i;
+  tr.innerHTML=`<td class="mono">${esc(t.id)}</td><td>${t.kind==='character'?'角色':'场景'}</td>
+    <td><span class="pill n"><span class="dot"></span>${esc(status)}</span></td>
+    <td>${thumb?`<img src="${thumb}" style="width:4.6rem;height:4.6rem;object-fit:cover;border-radius:6px">`:''}</td>
+    <td class="dirty">${esc(detail||'')}</td><td class="ops"></td>`;
+  return tr;
+}
+
+async function startImageBatch(){
+  const errBox=document.getElementById('imgProgress');
+  const btn=document.getElementById('imgRun');
+  let tasks;
+  try{ tasks=parseImgTasks(); }catch(e){ alert(e.message); return; }
+  const projectId=await imgTargetProject();
+  if(!projectId) return;
+  const split=document.getElementById('imgSplit').checked;
+  const dims=imgUpdateDims();
+  const seed=document.getElementById('imgSeed').value.trim();
+  const overwrite=document.getElementById('imgOverwrite').checked;
+
+  btn.disabled=true;
+  const body=document.getElementById('imgResults'); body.innerHTML='';
+  const rows=tasks.map((t,i)=>{const tr=imgRow(i,t,'等待'); body.appendChild(tr); return tr;});
+  let ok=0, fail=0;
+  for(let i=0;i<tasks.length;i++){
+    const t=tasks[i], tr=rows[i];
+    tr.children[2].innerHTML='<span class="pill a"><span class="dot"></span>生成中…</span>';
+    errBox.textContent='生成 '+(i+1)+' / '+tasks.length+'：'+t.id;
+    try{
+      const d=await api('/api/images/generate',{method:'POST',timeout:300000,body:JSON.stringify({
+        project_id:projectId, asset_id:t.id, kind:t.kind, prompt:t.prompt,
+        split:(t.kind==='character'&&split), aspect:dims.aspect, quality:dims.quality,
+        seed:seed, overwrite:overwrite})});
+      tr.children[2].innerHTML='<span class="pill g"><span class="dot"></span>完成</span>';
+      tr.children[3].innerHTML=(d.assets||[]).map(a=>{
+        const u='/media?project='+encodeURIComponent(projectId)+'&path='+encodeURIComponent(a.path);
+        return `<img src="${u}" data-view="${u}" data-title="${esc(a.asset_id)}" data-meta="${a.width||'?'}×${a.height||'?'}" style="width:3.6rem;height:4.6rem;object-fit:cover;border-radius:6px;margin-right:4px">`;
+      }).join('');
+      tr.children[4].textContent=(d.assets||[]).map(a=>a.asset_id).join(' · ')+' · '+d.elapsed+'s';
+    tr.children[5].innerHTML=`<button class="btn sm" data-del-assets="${esc(JSON.stringify((d.assets||[]).map(a=>a.asset_id)))}">删除</button>`;
+      tr.children[5].innerHTML=`<button class="btn sm" data-del-assets="${esc(JSON.stringify((d.assets||[]).map(a=>a.asset_id)))}">删除</button>`;
+      ok++;
+    }catch(e){
+      tr.children[2].innerHTML='<span class="pill r"><span class="dot"></span>失败</span>';
+      tr.children[4].textContent=e.message;
+      fail++;
+    }
+  }
+  errBox.textContent='完成 '+ok+' · 失败 '+fail;
+  btn.disabled=false;
+  try{
+    const d=await api('/api/projects'); S.projects=d.projects||[];
+    if(projectId===S.pid) await loadAssets(true);
+  }catch(e){}
+}
+
+
+
+async function imgTargetProject(){
+  let projectId=document.getElementById('imgProject').value;
+  if(projectId!=='__new__') return projectId;
+  const name=document.getElementById('imgNewName').value.trim();
+  if(!name){ alert('先填新项目名称'); return null; }
+  try{
+    const d=await api('/api/projects',{method:'POST',body:JSON.stringify({
+      name:name, project_id:document.getElementById('imgNewId').value.trim(),
+      width:1280,height:720,fps:24,template:'long_video'})});
+    S.projects.push({id:d.project.id,name:d.project.name});
+    renderImageProjects();
+    document.getElementById('imgProject').value=d.project.id;
+    document.getElementById('imgNewName').value='';
+    document.getElementById('imgNewId').value='';
+    return d.project.id;
+  }catch(e){ alert('建项目失败：'+e.message); return null; }
+}
+
+async function startExpressionBatch(){
+  const btn=document.getElementById('imgExprRun');
+  const id=document.getElementById('imgExprChar').value.trim();
+  const base=document.getElementById('imgExprBase').value.trim();
+  const selected=[...document.querySelectorAll('.imgExpr:checked')].map(x=>x.value);
+  if(!IMG_ID_RE.test(id)){ alert('角色 ID 不合法'); return; }
+  if(!base){ alert('先填基础描述'); return; }
+  if(selected.length<2){ alert('至少选 2 个表情'); return; }
+  const projectId=await imgTargetProject(); if(!projectId) return;
+
+  const dims=imgUpdateDims();
+  const seed=document.getElementById('imgSeed').value.trim();
+  const overwrite=document.getElementById('imgOverwrite').checked;
+  const denoise=Number(document.getElementById('imgExprDenoise').value||0.6);
+  btn.disabled=true;
+  const body=document.getElementById('imgResults'); body.innerHTML='';
+  const tr=imgRow(0,{id:id,kind:'character'},'生成中…','生成 '+selected.length+' 个表情拼图');
+  body.appendChild(tr);
+  try{
+    const d=await api('/api/images/generate',{method:'POST',timeout:300000,body:JSON.stringify({
+      project_id:projectId, asset_id:id, kind:'character', prompt:base,
+      template:'expressions', expressions:selected, denoise:denoise,
+      seed:seed, overwrite:overwrite})});
+    tr.children[2].innerHTML='<span class="pill g"><span class="dot"></span>完成</span>';
+    tr.children[3].innerHTML=(d.assets||[]).map(a=>{
+      const u='/media?project='+encodeURIComponent(projectId)+'&path='+encodeURIComponent(a.path);
+      return `<img src="${u}" data-view="${u}" data-title="${esc(a.asset_id)}" data-meta="${a.width||'?'}×${a.height||'?'}" style="width:3.6rem;height:4.6rem;object-fit:cover;border-radius:6px;margin-right:4px">`;
+    }).join('');
+    tr.children[4].textContent=(d.assets||[]).map(a=>a.asset_id).join(' · ')+' · '+d.elapsed+'s';
+    tr.children[5].innerHTML=`<button class="btn sm" data-del-assets="${esc(JSON.stringify((d.assets||[]).map(a=>a.asset_id)))}">删除</button>`;
+    document.getElementById('imgProgress').textContent='完成 1 · 失败 0';
+  }catch(e){
+    tr.children[2].innerHTML='<span class="pill r"><span class="dot"></span>失败</span>';
+    tr.children[4].textContent=e.message;
+  }
+  finally{
+    btn.disabled=false;
+    try{ const d=await api('/api/projects'); S.projects=d.projects||[]; if(projectId===S.pid) await loadAssets(true); }catch(e){}
+  }
+}
+
+
+
+function openImageViewer(src,title,meta){
+  if(!src) return;
+  document.getElementById('imgViewerImg').src=src;
+  document.getElementById('imgViewerTitle').textContent=title||'预览';
+  document.getElementById('imgViewerMeta').textContent=meta||'';
+  document.getElementById('imgViewer').classList.add('on');
+}
+function closeImageViewer(){ document.getElementById('imgViewer').classList.remove('on'); }
+
+document.addEventListener('click',function(e){
+  const img=e.target.closest('img[data-view]');
+  if(img){ e.preventDefault(); openImageViewer(img.dataset.view,img.dataset.title||'',img.dataset.meta||''); }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape' && document.getElementById('imgViewer').classList.contains('on')) closeImageViewer();
+});
+
+
+async function deleteProject(){
+  const p=(S.projects||[]).find(x=>x.id===S.pid);
+  if(!p) return;
+  const typed=prompt('删除项目「'+p.name+'」会删除整个目录且不可恢复。\n请输入项目 ID 确认：'+p.id);
+  if(typed!==p.id) return;
+  try{
+    await api('/api/projects/'+encodeURIComponent(p.id)+'/delete',{method:'POST',body:'{}'});
+    localStorage.removeItem('h3wb.project');
+    location.reload();
+  }catch(e){ alert('删除失败：'+e.message); }
+}
+
+async function deleteAssets(ids,owners){
+  const label=ids.length?(ids.length+' 个资产'):(owners.length+' 个资产组');
+  if(!confirm('删除 '+label+'？已绑定到镜头的引用会失效。')) return false;
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/assets/delete',{method:'POST',body:JSON.stringify({asset_ids:ids,owners:owners})});
+    await loadAssets(true);
+    return true;
+  }catch(e){ alert('删除失败：'+e.message); return false; }
+}
+
+document.addEventListener('click',async function(e){
+  const one=e.target.closest('[data-del-asset]');
+  if(one){ e.preventDefault(); e.stopPropagation(); await deleteAssets([one.dataset.delAsset],[]); return; }
+  const grp=e.target.closest('[data-del-owner]');
+  if(grp){ e.preventDefault(); await deleteAssets([],[grp.dataset.delOwner]); return; }
+  const many=e.target.closest('[data-del-assets]');
+  if(many){
+    e.preventDefault();
+    const ids=JSON.parse(many.dataset.delAssets||'[]');
+    const ok=await deleteAssets(ids,[]);
+    if(ok){ const tr=many.closest('tr'); if(tr) tr.remove(); }
+  }
+});
+
+
+
+async function deleteShot(){
+  const sid=S.currentShot;
+  if(!sid) return;
+  if(!confirm('删除镜头 '+sid+'？\n只删除分镜表中的这一行，不会删除已生成的 take 和资产。')) return;
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard/delete',{method:'POST',body:JSON.stringify({shot_id:sid,expected_mtime_ns:S.sb.mtime_ns})});
+    if(S.editing && S.editing.shot_id===sid) S.editing=null;
+    const rest=((S.sb&&S.sb.rows)||[]).filter(r=>r.shot_id!==sid);
+    S.currentShot=rest.length?rest[0].shot_id:null;
+    await loadStoryboard();
+    if(!S.currentShot){
+      document.getElementById('sbInspector').innerHTML='<div class="empty">选择一个镜头</div>';
+    }else{
+      renderInspector();
+    }
+  }catch(e){ alert('删除失败：'+e.message); }
+}
+
+
+
+function updateSbSelUI(){
+  const btn=document.getElementById('sbDelSel');
+  const all=document.getElementById('sbSelAll');
+  const n=S.sbSel.size;
+  if(btn){ btn.disabled=n===0; btn.textContent=n?('删除选中 ('+n+')'):'删除选中'; }
+  if(all){
+    const boxes=[...document.querySelectorAll('#sbBody .sb-sel')];
+    const checked=boxes.filter(x=>x.checked).length;
+    all.checked = boxes.length>0 && checked===boxes.length;
+    all.indeterminate = checked>0 && checked<boxes.length;
+  }
+}
+
+async function deleteSelectedShots(){
+  const ids=[...S.sbSel];
+  if(!ids.length) return;
+  if(!confirm('删除选中的 '+ids.length+' 个镜头？\n只删除分镜表行，不删除已生成的 take 和资产。')) return;
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard/delete',{method:'POST',body:JSON.stringify({shot_ids:ids,expected_mtime_ns:S.sb.mtime_ns})});
+    S.sbSel.clear();
+    if(S.editing && ids.includes(S.editing.shot_id)) S.editing=null;
+    const rest=((S.sb&&S.sb.rows)||[]).filter(r=>!ids.includes(r.shot_id));
+    if(!S.currentShot || ids.includes(S.currentShot)) S.currentShot=rest.length?rest[0].shot_id:null;
+    await loadStoryboard();
+    if(!S.currentShot){ document.getElementById('sbInspector').innerHTML='<div class="empty">选择一个镜头</div>'; }
+    else renderInspector();
+  }catch(e){ alert('删除失败：'+e.message); }
+}
+
+
+
+async function autoBindAssets(){
+  if(!S.sb) return;
+  if(!confirm('给所有未绑定参考资产的镜头，按提示词里出现的角色/场景名自动补绑？\n只填空，不改已有绑定。')) return;
+  try{
+    const d=await api('/api/projects/'+encodeURIComponent(S.pid)+'/storyboard/autobind',{method:'POST',body:JSON.stringify({expected_mtime_ns:S.sb.mtime_ns})});
+    await loadStoryboard();
+    alert('自动绑定完成：'+d.count+' 个镜头');
+  }catch(e){ alert('自动绑定失败：'+e.message); }
+}
+
+
+
+function applyLongTemplate(){
+  const r=((S.sb&&S.sb.rows)||[]).find(x=>x.shot_id===S.currentShot);
+  const ta=document.getElementById('editPrompt');
+  if(!r||!ta) return;
+  const dur=Number(r.duration_sec||0)||3;
+  if(dur<4 && !confirm('这个镜头只有 '+dur.toFixed(1)+' 秒，长模板更适合 4 秒以上。仍要套用？')) return;
+  const old=ta.value.trim();
+  if(old && !confirm('会用七段式长模板覆盖当前提示词，继续？')) return;
+  const refs=(r.refs||'').split(';').filter(Boolean);
+  let roles={}; try{ roles=JSON.parse(r.reference_roles||'{}'); }catch(e){ roles={}; }
+  const roleOf=(id)=>roles[id]||'subject';
+  const sceneLines=refs.map((id,i)=>roleOf(id)==='scene'?`<Picture ${i+1}> ${id}: scene/prop, locks structure and materials; does not control character pose or framing.`:'');
+  const subjectLines=refs.map((id,i)=>roleOf(id)!=='scene'?`<Picture ${i+1}> ${id}: locks face, hair, clothing and colors; does not control pose or camera.`:'');
+  const cast=(r.characters||'').split(/[;,，；]/).map(x=>x.trim()).filter(Boolean);
+  const size=r.shot_size||'medium';
+  const angle=r.camera_angle||'eye level';
+  const move=r.camera_move||'static';
+  const lens='35mm';
+  const n=Math.max(2,Math.min(3,Math.round(dur/1.2)));
+  const step=dur/n;
+  const beats=[];
+  for(let i=0;i<n;i++){
+    const a=(i*step).toFixed(1), b=((i+1)*step).toFixed(1);
+    beats.push(`${a}-${b}s | ${size} · ${lens} · ${angle} · ${move} | describe what moves in this beat; one continuous action, no cut.`);
+  }
+  const dlg=(r.dialogue||'').trim();
+  const dlgLine=dlg?`\n(S1) says: <d>[Chinese] ${dlg}</d>`:'';
+  const text=
+`FRAME_AND_STYLE:
+9:16 vertical, cinematic 3D, consistent with the reference images, soft key light with controlled contrast, shallow depth of field.
+
+SCENE_ASSETS:
+${sceneLines.filter(Boolean).join('\n') || '<Picture 1>: the scene reference; describe the space here.'}
+Lighting base: warm key from screen-left, cool window fill, same direction across all beats.
+
+SUBJECTS:
+${subjectLines.filter(Boolean).join('\n') || '<Picture 1>: the character reference; describe appearance here.'}
+${cast.length?('Cast: '+cast.join(', ')):''}
+
+BLOCKING:
+${cast.length?cast.join(' / '):'subject'} — state left/right/foreground/background, who faces whom, axis 180°; keep bodies apart; no crossing the axis.
+
+TIMELINE:
+${beats.join('\n')}${dlgLine}
+
+SOUNDSCAPE:
+${r.sound || 'low room tone, footsteps, fabric movement'}.
+
+CONSTRAINTS:
+No subtitles, no watermark, no on-screen text, no BGM; identity, clothing and scene materials stay fixed.`;
+  if(text.length>7000){ alert('模板已有 '+text.length+' 字符，超过 7000，请删减'); return; }
+  ta.value=text;
+  S.editing.draft.visual_action=text;
+}
+
+// ---------------------------------------------------------------- media
+
+function openModal(file, title, meta){
+  const m=document.getElementById('modal');
+  document.getElementById('modalTitle').textContent = title||file;
+  document.getElementById('modalMeta').textContent = meta||'';
+  const v=document.getElementById('modalVideo');
+  v.src = mediaUrl(file);
+  m.classList.add('on');
+  v.play().catch(()=>{});
+}
+function closeModal(){
+  const m=document.getElementById('modal'), v=document.getElementById('modalVideo');
+  v.pause(); v.removeAttribute('src'); v.load(); m.classList.remove('on');
+}
+document.getElementById('clipsRefresh').onclick=loadClips;
+document.getElementById('modalClose').onclick=closeModal;
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+// ---------------------------------------------------------------- wiring
+
+document.querySelectorAll('.nav').forEach(n=>{ if(!n.disabled) n.addEventListener('click',()=>go(n.dataset.go)); });
+requestAnimationFrame(()=>{ const a=document.querySelector('.nav.active'); movePill(a?a.dataset.go:'dashboard', false); });
+window.addEventListener('resize', ()=>{ const a=document.querySelector('.nav.active'); if(a) movePill(a.dataset.go, false); });
+document.querySelectorAll('[data-go]').forEach(b=>{ if(b.classList.contains('btn')) b.onclick=()=>go(b.dataset.go); });
+document.querySelectorAll('#sbFilters .chipbtn').forEach(b=>b.onclick=()=>{
+  S.sbFilter=b.dataset.f;
+  document.querySelectorAll('#sbFilters .chipbtn').forEach(x=>x.classList.toggle('on',x===b));
+  renderStoryboard();
+});
+document.getElementById('refreshBtn').onclick=()=>loadAll();
+
+document.getElementById('sbRunBtn').onclick = ()=>openRunModal((S.sbSel&&S.sbSel.size)?'selected':'all');
+document.getElementById('runModalClose').onclick = closeRunModal;
+document.getElementById('runModalCancel').onclick = closeRunModal;
+document.getElementById('runModal').addEventListener('click', e=>{ if(e.target.id==='runModal') closeRunModal(); });
+document.querySelectorAll('#runScopes button').forEach(b=>b.onclick=()=>{
+  S.runScope = b.dataset.scope;
+  document.querySelectorAll('#runScopes button').forEach(x=>x.classList.toggle('on', x===b));
+  document.getElementById('smokeFields').style.display = S.runScope==='smoke' ? 'block' : 'none';
+  updateRunPreview();
+});
+['smokeW','smokeH','smokeL'].forEach(id=>document.getElementById(id).addEventListener('input', updateRunPreview));
+document.getElementById('runStartBtn').onclick = startRun;
+document.getElementById('runCancel').onclick = cancelRun;
+
+
+
+document.getElementById('asmPlay').onclick = ()=>{
+  const j=S.asmJob; if(!j) return;
+  const v=document.getElementById('asmVideo');
+  document.getElementById('asmPosterWrap').style.display='none';
+  v.style.display='block';
+  if(!v.src) v.src='/media?project='+encodeURIComponent(S.pid)+'&path='+encodeURIComponent('14_Final/'+j.name);
+  v.play().catch(()=>{});
+};
+
+document.getElementById('asmCancel').onclick = cancelAssembly;
+document.getElementById('asmRerun').onclick = rerunAssembly;
+document.getElementById('subsRefresh').onclick = loadSubtitleCheck;
+
+
+document.getElementById('assetUploadBtn').onclick=()=>openAssetModal('character','');
+document.getElementById('assetRebuild').onclick=()=>loadAssets(true);
+document.getElementById('assetModalClose').onclick=()=>document.getElementById('assetModal').classList.remove('on');
+document.getElementById('assetCancel').onclick=()=>document.getElementById('assetModal').classList.remove('on');
+document.getElementById('assetSubmit').onclick=submitAsset;
+document.getElementById('assetFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(f && !document.getElementById('assetVariant').value)
+    document.getElementById('assetVariant').value=f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]/g,'_');
+});
+document.getElementById('bindClose').onclick=()=>document.getElementById('bindModal').classList.remove('on');
+document.getElementById('bindCancel').onclick=()=>document.getElementById('bindModal').classList.remove('on');
+document.getElementById('bindSave').onclick=saveBind;
+
+document.getElementById('importBtn').onclick=openImportModal;
+
+document.getElementById('sbDelSel').onclick=deleteSelectedShots;
+document.getElementById('sbAutoBind').onclick=autoBindAssets;
+document.getElementById('sbSelAll').onchange=function(e){
+  document.querySelectorAll('#sbBody .sb-sel').forEach(cb=>{
+    cb.checked=e.target.checked;
+    const id=cb.dataset.shot;
+    if(e.target.checked) S.sbSel.add(id); else S.sbSel.delete(id);
+  });
+  updateSbSelUI();
+};
+
+document.getElementById('importClose').onclick=()=>document.getElementById('importModal').classList.remove('on');
+document.getElementById('importPreviewBtn').onclick=previewImport;
+document.getElementById('importDoBtn').onclick=doImport;
+document.getElementById('importSample').onclick=importSample;
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ document.getElementById('importJson').value=String(r.result); }; r.readAsText(f);
+});
+
+document.getElementById('newProjectBtn').onclick=openNewProject;
+document.getElementById('delProjectBtn').onclick=deleteProject;
+
+document.getElementById('npClose').onclick=()=>{document.getElementById('newProjModal').classList.remove('on'); if(NPQ.timer){clearInterval(NPQ.timer);NPQ.timer=null;}};
+document.getElementById('npNext').onclick=async()=>{
+  if(NP.step===1){ if(await npCreate()) npSetStep(2); }
+  else if(NP.step===2){ npSetStep(3); }
+};
+document.getElementById('npBack').onclick=()=>npSetStep(Math.max(1,NP.step-1));
+document.getElementById('npFinish').onclick=npFinish;
+
+document.getElementById('npQwenStart').onclick=npQwenStart;
+document.getElementById('npQwenStop').onclick=npQwenStop;
+document.getElementById('npQwenRecognize').onclick=npRecognizeAll;
+document.getElementById('npAspect').addEventListener('change',npComputeDims);
+document.getElementById('npQuality').addEventListener('change',npComputeDims);
+document.getElementById('npFiles').addEventListener('change',e=>{ if(e.target.files.length) npUploadFiles([...e.target.files]); });
+document.getElementById('npPreviewBtn').onclick=npPreviewStoryboard;
+document.getElementById('npStoryFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ document.getElementById('npStoryboard').value=String(r.result); }; r.readAsText(f);
+});
+
+document.getElementById('imgAspect').addEventListener('change',imgUpdateDims);
+document.getElementById('imgQuality').addEventListener('change',imgUpdateDims);
+document.getElementById('imgRun').onclick=startImageBatch;
+document.getElementById('imgExprRun').onclick=startExpressionBatch;
+
+document.getElementById('imgExample').onclick=imgFillExample;
+
+document.getElementById('imgViewerClose').onclick=closeImageViewer;
+document.getElementById('imgViewer').addEventListener('click',e=>{ if(e.target.id==='imgViewer') closeImageViewer(); });
+document.getElementById('paletteBtn').onclick = openPalette;
+document.getElementById('palInput').addEventListener('input', e=>renderPalette(e.target.value));
+document.getElementById('palette').addEventListener('click', e=>{ if(e.target.id==='palette') closePalette(); });
+document.getElementById('batchBtn').onclick = openBatchCompare;
+document.getElementById('batchClose').onclick = ()=>document.getElementById('batchModal').classList.remove('on');
+document.getElementById('batchModal').addEventListener('click', e=>{ if(e.target.id==='batchModal') e.currentTarget.classList.remove('on'); });
+document.getElementById('asmRefresh').onclick = loadAssembly;
+document.getElementById('asmExportBtn').onclick = startAssembly;
+document.getElementById('asmName').value = 'cut_'+stampBatch().replace('ui_','');
+
+boot();
+</script>
+</body>
+</html>
